@@ -346,6 +346,56 @@ def recording_start_epoch(video_path, duration_s):
         return None, ""
 
 
+REPLAY_ARCHIVE = Path(os.environ.get("APPDATA", str(Path.home()))) / "WoT Blitz AutoClip" / "replays"
+
+
+def archive_replays(src=REPLAY_DIR, dst=REPLAY_ARCHIVE):
+    """Copy Blitz replays we have not kept yet.
+
+    Blitz appears to keep only the 10 newest replays, so a one-hour session
+    would lose its first battles. Copying them as they appear keeps them all.
+    Returns the number of newly copied files.
+    """
+    copied = 0
+    try:
+        files = list(Path(src).glob("*.wotbreplay"))
+    except OSError:
+        return 0
+    if not files:
+        return 0
+    try:
+        Path(dst).mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return 0
+    for f in files:
+        target = Path(dst) / f.name
+        try:
+            if target.exists() and target.stat().st_size == f.stat().st_size:
+                continue
+            # A replay still being written is skipped until its size settles.
+            size = f.stat().st_size
+            time.sleep(0.2)
+            if f.stat().st_size != size:
+                continue
+            shutil.copy2(f, target)
+            copied += 1
+        except OSError:
+            continue
+    return copied
+
+
+def load_all_replays():
+    """Replays from Blitz' folder plus our archive, de-duplicated by file name."""
+    archive_replays()
+    seen, out = set(), []
+    for r in load_replays(REPLAY_DIR) + load_replays(REPLAY_ARCHIVE):
+        if r["file"] not in seen:
+            seen.add(r["file"])
+            out.append(r)
+    out.sort(key=lambda r: r["start"])
+    return out
+
+
 def load_replays(replay_dir=REPLAY_DIR):
     """Read meta.json from every Blitz .wotbreplay (a zip archive)."""
     import zipfile
@@ -873,7 +923,7 @@ def detect_battles(path, progress, log=None):
 
 class App:
     def __init__(self,root):
-        self.root=root; root.title(APP); root.geometry("760x610"); root.minsize(700,560)
+        self.root=root; root.title(APP); root.geometry("760x660"); root.minsize(700,600)
         self.video=None; self.user_dir=False; self.running=False
         p=ttk.Frame(root,padding=14); p.pack(fill="both",expand=True)
         ttk.Label(p,text=APP,font=("Segoe UI",16,"bold")).pack(anchor="w",pady=(0,10))
@@ -926,6 +976,28 @@ class App:
         self.bar=ttk.Progressbar(p,maximum=100); self.bar.pack(fill="x")
         self.status=tk.StringVar(value="Klar. Ingenting starter før START REDIGERING."); ttk.Label(p,textvariable=self.status,wraplength=700).pack(anchor="w",pady=6)
         self.log=tk.Text(p,height=9,state="disabled"); self.log.pack(fill="both",expand=True)
+        self.replay_status=tk.StringVar(value="Replay-vakt: starter…")
+        ttk.Label(p,textvariable=self.replay_status,foreground="#555").pack(anchor="w",pady=(4,0))
+        self.replays_archived=0
+        threading.Thread(target=self.replay_watch,daemon=True).start()
+
+    def replay_watch(self):
+        """Keep copying new Blitz replays while the program is open.
+
+        Polls every 20 s; listing a folder of ~10 files costs next to nothing,
+        so it is safe to leave running while playing on a weak PC.
+        """
+        while True:
+            try:
+                n=archive_replays()
+                self.replays_archived+=n
+                if n: self.msg(f"Replay-vakt: kopierte {n} ny(e) replay(s) til {REPLAY_ARCHIVE}.")
+                state="aktiv" if REPLAY_DIR.exists() else f"fant ikke {REPLAY_DIR}"
+                self.root.after(0,lambda s=state:self.replay_status.set(
+                    f"Replay-vakt: {s} – {self.replays_archived} kopiert denne økten. La programmet stå åpent mens du spiller."))
+            except Exception:
+                pass
+            time.sleep(20)
 
     def msg(self,s):
         self.root.after(0,lambda:(self.log.configure(state="normal"),self.log.insert("end",s+"\n"),self.log.see("end"),self.log.configure(state="disabled")))
@@ -1094,10 +1166,10 @@ class App:
                 tank_names=[x["name"] for x in TANK_DATA]
                 preferred=list(dict.fromkeys(self.favorites+self.recent_tanks))
                 debug_dir=out/"_tankgjenkjenning"
-                replays=load_replays()
+                replays=load_all_replays()
                 rec_start,rec_source=recording_start_epoch(self.video,segs[-1][1] if segs else 0)
                 if replays and rec_start:
-                    self.msg(f"Fant {len(replays)} replay-filer i {REPLAY_DIR}. Opptaket startet "
+                    self.msg(f"Fant {len(replays)} replay-filer (Blitz-mappa + arkivet). Opptaket startet "
                              f"{time.strftime('%Y-%m-%d %H:%M:%S',time.localtime(rec_start))} (fra {rec_source}).")
                 else:
                     self.msg(f"Ingen brukbare replay-filer i {REPLAY_DIR}; prøver å lese tanknavn fra videoen.")
