@@ -4,7 +4,10 @@ Første ordentlige Windows-build av den enkle arbeidsflyten:
 
 1. Dra inn en video eller velg den via Utforsker.
 2. Velg tankgjenkjenning:
-   - **Automatisk** (standard): programmet leser tanknavnet fra garasjekarusellen rett før hver kamp (OCR med Tesseract), og lager én video per tank. Kamper der navnet ikke kan leses sikkert havner i «Ukjent tank», og bildene OCR-en så lagres i `_tankgjenkjenning` i lagringsmappen.
+   - **Automatisk** (standard): programmet finner tanken for hver kamp og lager én video per tank.
+     1. Først i Blitz sine replay-filer (`%LOCALAPPDATA%\wotblitz\DAVAProject\replays`). Hver replay har tank og starttid; starttiden kobles mot opptakets starttid fra OBS-filnavnet (`ÅÅÅÅ-MM-DD TT-MM-SS`). Blitz sletter gamle replays, så klipp opptaket før de forsvinner.
+     2. Uten replay: OCR av tanknavnet i videoen (lite pålitelig på 1080p-opptak).
+     3. Ellers havner kampen i «Ukjent tank», og OCR-bildene lagres i `_tankgjenkjenning` i lagringsmappen.
    - **Manuell**: velg én tank i søkelisten; alle kamper lagres som den tanken, med valgfritt filnavn.
 3. Endre filnavn ved behov (kun manuell modus).
 4. Velg lagringsmappe.

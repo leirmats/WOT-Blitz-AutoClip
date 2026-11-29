@@ -327,6 +327,88 @@ def recognize_tank_for_battle(video_path, battle_start, tank_names, preferred=()
     return winner[0], winner[1], votes
 
 
+REPLAY_DIR = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local"))) / "wotblitz" / "DAVAProject" / "replays"
+
+
+def recording_start_epoch(video_path, duration_s):
+    """Wall-clock start of an OBS recording, as a Unix timestamp.
+
+    OBS names files "YYYY-MM-DD HH-MM-SS" in local time by default. If the
+    name has been changed, fall back to file modification time minus duration.
+    """
+    m = re.search(r"(\d{4})-(\d{2})-(\d{2})[ _](\d{2})-(\d{2})-(\d{2})", Path(video_path).stem)
+    if m:
+        y, mo, d, h, mi, se = (int(x) for x in m.groups())
+        return time.mktime((y, mo, d, h, mi, se, 0, 0, -1)), "filnavn"
+    try:
+        return os.path.getmtime(video_path) - float(duration_s or 0), "filtid"
+    except OSError:
+        return None, ""
+
+
+def load_replays(replay_dir=REPLAY_DIR):
+    """Read meta.json from every Blitz .wotbreplay (a zip archive)."""
+    import zipfile
+    replays = []
+    try:
+        files = list(Path(replay_dir).glob("*.wotbreplay"))
+    except OSError:
+        return replays
+    for path in files:
+        try:
+            with zipfile.ZipFile(path) as z:
+                meta = json.loads(z.read("meta.json").decode("utf-8", "replace"))
+            replays.append({
+                "start": float(meta["battleStartTime"]),
+                "duration": float(meta.get("battleDuration") or 0),
+                "vehicle": str(meta.get("playerVehicleName") or ""),
+                "map": str(meta.get("mapName") or ""),
+                "file": path.name,
+            })
+        except Exception:
+            continue
+    replays.sort(key=lambda r: r["start"])
+    return replays
+
+
+def vehicle_display_name(internal, tank_names):
+    """Map an internal id such as "It17_Semovente_mod_56" to a readable tank name.
+
+    The tank database only has display names, so strip the nation/number prefix
+    and fuzzy-match. Without a confident match, return the cleaned id itself.
+    """
+    import difflib
+    cleaned = re.sub(r"^[A-Za-z]{1,3}\d{1,3}_", "", internal).replace("_", " ").strip() or internal
+    index = _tank_match_index(tank_names)
+    key = _tank_key(cleaned)
+    if key in index:
+        return index[key]
+    close = difflib.get_close_matches(key, list(index), n=1, cutoff=0.8)
+    if close and len(close[0]) >= 4:
+        return index[close[0]]
+    # Prefix match helps when the in-game name adds a suffix ("Bassoto" vs "Bassotto").
+    prefix = [k for k in index if len(key) >= 5 and (k.startswith(key) or key.startswith(k)) and len(k) >= 5]
+    if len(prefix) == 1:
+        return index[prefix[0]]
+    return cleaned
+
+
+def match_replay(replays, battle_abs_start, battle_abs_end, used=()):
+    """Return the replay whose battle start falls inside this clip, or None."""
+    best, best_gap = None, None
+    for r in replays:
+        if r["file"] in used:
+            continue
+        # battleStartTime can be logged a little before the countdown (loading)
+        # or shortly after it; allow a generous window around the clip start.
+        if not (battle_abs_start - 120 <= r["start"] <= battle_abs_end):
+            continue
+        gap = abs(r["start"] - battle_abs_start)
+        if best is None or gap < best_gap:
+            best, best_gap = r, gap
+    return best
+
+
 def choose_video_encoder(ff):
     """Prefer a hardware H.264 encoder, but keep x264 as a safe fallback."""
     try:
@@ -1012,8 +1094,26 @@ class App:
                 tank_names=[x["name"] for x in TANK_DATA]
                 preferred=list(dict.fromkeys(self.favorites+self.recent_tanks))
                 debug_dir=out/"_tankgjenkjenning"
+                replays=load_replays()
+                rec_start,rec_source=recording_start_epoch(self.video,segs[-1][1] if segs else 0)
+                if replays and rec_start:
+                    self.msg(f"Fant {len(replays)} replay-filer i {REPLAY_DIR}. Opptaket startet "
+                             f"{time.strftime('%Y-%m-%d %H:%M:%S',time.localtime(rec_start))} (fra {rec_source}).")
+                else:
+                    self.msg(f"Ingen brukbare replay-filer i {REPLAY_DIR}; prøver å lese tanknavn fra videoen.")
+                used_replays=set()
                 for i,(a,b) in enumerate(segs,1):
                     self.set_status(f"Gjenkjenner tank {i}/{len(segs)}…")
+                    replay=match_replay(replays,rec_start+a,rec_start+b,used_replays) if (replays and rec_start) else None
+                    if replay:
+                        used_replays.add(replay["file"])
+                        name=vehicle_display_name(replay["vehicle"],tank_names)
+                        offset=replay["start"]-(rec_start+a)
+                        self.msg(f"Kamp {i}: replay {replay['file']} → {name} (kart {replay['map']}, "
+                                 f"replay-start {offset:+.0f}s fra klippstart).")
+                        assignments.append((name,a,b,i))
+                        self.set_progress(60+5*i/len(segs))
+                        continue
                     name,score,votes=recognize_tank_for_battle(
                         self.video,a,tank_names,preferred,debug_dir,f"kamp_{i:02d}",self.msg)
                     if name:
