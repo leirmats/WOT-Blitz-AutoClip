@@ -410,6 +410,10 @@ def _anchor_match(frame, name, source_width, source_height, x_range, y_range):
     return best, best_center
 
 
+COUNTDOWN_COARSE_THRESHOLD = 0.50
+COUNTDOWN_REFINE_THRESHOLD = 0.50
+
+
 def _countdown_score(frame, small=None):
     """Detect the fixed green "Battle starts in" text, independent of the number."""
     if frame is None or frame.size == 0:
@@ -588,7 +592,7 @@ def _refine_candidates(path, countdown_candidates, lobby_candidates, fps, frame_
                     if start_score is None:
                         small = cv2.resize(frame, (960, 540), interpolation=cv2.INTER_AREA)
                         start_score = _countdown_score(frame, small=small)
-                    if start_score >= 0.60:
+                    if start_score >= COUNTDOWN_REFINE_THRESHOLD:
                         window["found"] = idx / fps
                 else:
                     if lobby_score is None:
@@ -676,8 +680,12 @@ def detect_battles(path, progress, log=None):
             # countdown at frame-level in _refine_start. The state machine
             # below still requires a confirmed lobby before accepting a new
             # battle, limiting false positives during gameplay.
-            strong = [tt for tt, ss in recent_cd if ss >= 0.62]
-            if len(strong) >= 2:
+            # Build 46: real countdowns on bright maps score only ~0.53-0.55
+            # (measured on a 1080p OBS recording with a 21:9 letterboxed
+            # game), while in-battle noise peaked at 0.45 as a single sample.
+            # Accept a lower score, but only when it persists for 3 samples.
+            strong = [tt for tt, ss in recent_cd if ss >= COUNTDOWN_COARSE_THRESHOLD]
+            if len(strong) >= 3:
                 candidate = strong[0]
                 if not countdown_candidates or candidate - countdown_candidates[-1] > 8:
                     countdown_candidates.append(candidate)
