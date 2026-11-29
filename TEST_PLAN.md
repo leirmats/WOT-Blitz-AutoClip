@@ -8,3 +8,7 @@
 - START REDIGERING starter arbeid i bakgrunnstråd.
 - Kampdetektor testes mot kjent 2-kamp-opptak.
 - FFmpeg lager MP4 med video og lyd.
+- Automatisk modus: opptak med 3+ kamper og minst 2 ulike tanker gir én MP4 per tank.
+- To kamper med samme tank slås sammen til én fil (concat-listen må ha én linje per klipp).
+- Kamp uten lesbart tanknavn havner i «Ukjent tank» og gir diagnosebilder i `_tankgjenkjenning`.
+- Manuell modus oppfører seg som før: én tank, valgfritt filnavn.

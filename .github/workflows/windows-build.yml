@@ -26,12 +26,21 @@ jobs:
           Copy-Item $f.FullName build_tools/ffmpeg.exe
       - name: Install Tesseract OCR
         shell: pwsh
+        # OCR is only a fallback when no Blitz replay matches a battle, so a
+        # Chocolatey outage must not break the build. Without Tesseract the
+        # app skips OCR and puts unmatched battles in "Ukjent tank".
         run: |
-          choco install tesseract --yes --no-progress
           New-Item -ItemType Directory -Force build_tools/tesseract | Out-Null
-          Copy-Item "C:\Program Files\Tesseract-OCR\tesseract.exe" build_tools/tesseract/tesseract.exe
-          Copy-Item "C:\Program Files\Tesseract-OCR\*.dll" build_tools/tesseract/
-          Copy-Item "C:\Program Files\Tesseract-OCR\tessdata" build_tools/tesseract/ -Recurse
+          Set-Content build_tools/tesseract/README.txt "Tesseract OCR (optional fallback)"
+          choco install tesseract --yes --no-progress
+          if (Test-Path "C:\Program Files\Tesseract-OCR\tesseract.exe") {
+            Copy-Item "C:\Program Files\Tesseract-OCR\tesseract.exe" build_tools/tesseract/tesseract.exe
+            Copy-Item "C:\Program Files\Tesseract-OCR\*.dll" build_tools/tesseract/
+            Copy-Item "C:\Program Files\Tesseract-OCR\tessdata" build_tools/tesseract/ -Recurse
+          } else {
+            Write-Warning "Tesseract not installed; building without OCR fallback."
+          }
+          exit 0
       - name: Build EXE
         run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name WoT_Blitz_AutoClip --collect-all tkinterdnd2 --add-binary "build_tools\ffmpeg.exe;." --add-data "build_tools\tesseract;tesseract" --add-data "tank_data.json;." app.py
       - name: Package tank database next to EXE

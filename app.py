@@ -12,7 +12,27 @@ try:
 except Exception:
     pytesseract = None
 
+
+def _hidden_subprocess_options():
+    """Prevent FFmpeg console windows from appearing on Windows."""
+    if os.name != "nt":
+        return {}
+    startupinfo = subprocess.STARTUPINFO()
+    startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    startupinfo.wShowWindow = subprocess.SW_HIDE
+    # Keep FFmpeg from competing aggressively with the game or other
+    # foreground applications while encoding or concatenating clips.
+    creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    creationflags |= getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
+    return {
+        "creationflags": creationflags,
+        "startupinfo": startupinfo,
+    }
+
 APP="WoT Blitz AutoClip"
+AUTO_MODE="Automatisk – les tanknavn fra videoen"
+MANUAL_MODE="Manuell – én tank for hele videoen"
+UNKNOWN_TANK="Ukjent tank"
 
 # In a PyInstaller --onefile build, __file__ points into the temporary
 # extraction directory. tank_data.json is packaged next to the EXE, so
@@ -49,7 +69,7 @@ TANKS_BY_TYPE = {
     "Tank Destroyer": ["Velg tank…"] + [x["name"] for x in sorted(TANK_DATA, key=lambda x: x["name"].casefold()) if x["type"] == "Tank Destroyer"],
 }
 TANK_TIERS = {x["name"]: x.get("tier", "") for x in TANK_DATA}
-EXT={".mp4",".mkv",".avi",".mov",".webm",".ts",".m4v"}
+TANK_STATE_PATH = Path(os.environ.get("APPDATA", str(Path.home()))) / "WoT Blitz AutoClip" / "tank_picker.json"
 EXT={".mp4",".mkv",".avi",".mov",".webm",".ts",".m4v"}
 
 def find_ffmpeg():
@@ -138,98 +158,305 @@ def _tesseract_setup():
     return False
 
 
-def recognize_tank_near_time(video_path, seconds, tank_names):
-    """Read the selected tank from the garage carousel near a battle start.
-    Detection is intentionally independent from detect_battles().
+def _tank_match_index(tank_names):
+    """Normalized key -> tank name, used for exact and fuzzy OCR matching."""
+    index = {}
+    for name in tank_names:
+        key = _tank_key(name)
+        if len(key) >= 2:
+            index.setdefault(key, name)
+    return index
+
+
+def _ocr_carousel(frame):
+    """OCR the garage carousel strip. Returns (roi, tokens, underline_x)."""
+    h, w = frame.shape[:2]
+    # The carousel is at the bottom of the game image. Black letterbox bars
+    # are harmless; enlarge the crop to make small tank labels easier to read.
+    roi = frame[int(h * 0.68):int(h * 0.83), :]
+    if roi.size == 0:
+        return roi, [], None
+    roi = cv2.resize(roi, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_CUBIC)
+    data = pytesseract.image_to_data(roi, config="--psm 11", output_type=pytesseract.Output.DICT)
+    tokens = []
+    for i, raw in enumerate(data.get("text", [])):
+        token = str(raw).strip()
+        if not token:
+            continue
+        try:
+            conf = float(data["conf"][i])
+        except Exception:
+            conf = 0.0
+        if conf >= 15:
+            tokens.append((token, int(data["left"][i]), int(data["top"][i]),
+                           int(data["width"][i]), int(data["height"][i]), conf))
+    # Detect the orange selected-card underline, so a neighbouring carousel
+    # tank is not chosen instead of the one actually taken into battle.
+    hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
+    orange = cv2.inRange(hsv, (5, 100, 100), (30, 255, 255))
+    lower = orange[int(orange.shape[0] * 0.72):, :]
+    contours, _ = cv2.findContours(lower, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    underline_x, best_line = None, 0
+    for contour in contours:
+        x, y, cw, ch = cv2.boundingRect(contour)
+        if cw >= max(18, int(roi.shape[1] * 0.015)) and cw > ch * 2 and cw > best_line:
+            best_line, underline_x = cw, x + cw / 2
+    return roi, tokens, underline_x
+
+
+def _token_phrases(tokens, max_words=4):
+    """Join neighbouring OCR words on the same line; tank names often have spaces."""
+    # Cluster words into text lines by vertical centre, then read left to right.
+    lines = []
+    for tok in sorted(tokens, key=lambda t: t[2] + t[4] / 2):
+        cy = tok[2] + tok[4] / 2
+        for line in lines:
+            if abs(line[0] - cy) <= max(line[1], tok[4]) * 0.6:
+                line[2].append(tok)
+                break
+        else:
+            lines.append([cy, tok[4], [tok]])
+    ordered = [tok for line in lines for tok in sorted(line[2], key=lambda t: t[1])]
+    phrases = []
+    for i in range(len(ordered)):
+        group = [ordered[i]]
+        phrases.append(list(group))
+        for nxt in ordered[i + 1:i + max_words]:
+            last = group[-1]
+            same_line = abs(nxt[2] - last[2]) <= max(last[4], nxt[4]) * 0.6
+            close = 0 <= nxt[1] - (last[1] + last[3]) <= max(last[4], nxt[4]) * 2.5
+            if not (same_line and close):
+                break
+            group.append(nxt)
+            phrases.append(list(group))
+    return phrases
+
+
+def match_tank_text(tokens, match_index, underline_x=None, roi_width=1, preferred=()):
+    """Return (name, score) for the best tank name among OCR tokens, or (None, 0)."""
+    import difflib
+    keys = list(match_index)
+    preferred = set(preferred)
+    best = (None, 0.0)
+    for phrase in _token_phrases(tokens):
+        key = _tank_key(" ".join(t[0] for t in phrase))
+        if len(key) < 3:
+            continue
+        if key in match_index:
+            name, ratio = match_index[key], 1.0
+        else:
+            # Short names (T-34, IS-7) must match exactly; one misread
+            # character would otherwise turn them into a different tank.
+            if len(key) < 5:
+                continue
+            close = difflib.get_close_matches(key, keys, n=1, cutoff=0.78)
+            if not close or len(close[0]) < 5:
+                continue
+            name = match_index[close[0]]
+            ratio = difflib.SequenceMatcher(None, key, close[0]).ratio()
+        conf = sum(t[5] for t in phrase) / len(phrase)
+        # Longer exact names are less likely to be accidental OCR noise.
+        score = ratio * 60 + min(conf, 95) * 0.4 + min(len(key), 12)
+        if underline_x is not None:
+            center = (phrase[0][1] + phrase[-1][1] + phrase[-1][3]) / 2
+            score -= abs(center - underline_x) / max(1, roi_width) * 60
+        if name in preferred:
+            score += 5
+        if score > best[1]:
+            best = (name, score)
+    return best
+
+
+def recognize_tank_for_battle(video_path, battle_start, tank_names, preferred=(),
+                              debug_dir=None, label="kamp", log=None):
+    """Read the tank used in one battle by sampling several frames before it.
+
+    Each probe is OCR'd and fuzzy-matched against the tank database. The probes
+    then vote, so one misread frame or a neighbouring card cannot decide alone.
+    Returns (name, total_score, votes) or (None, 0, {}).
     """
     if pytesseract is None or not _tesseract_setup():
-        return None, 0.0
+        if log:
+            log("OCR-motoren (Tesseract) ble ikke funnet; tanker legges i «Ukjent tank».")
+        return None, 0.0, {}
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
-        return None, 0.0
+        return None, 0.0, {}
+    match_index = _tank_match_index(tank_names)
+    votes, debug = {}, []
     try:
-        fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
-        # Sample just before the battle, where the garage carousel is usually visible.
-        target = max(0.0, float(seconds) - 4.0)
-        cap.set(cv2.CAP_PROP_POS_MSEC, target * 1000.0)
-        ok, frame = cap.read()
-        if not ok or frame is None:
-            return None, 0.0
-        h, w = frame.shape[:2]
-        # The carousel is at the bottom of the game image. Black letterbox bars
-        # are harmless; enlarge the crop to make small tank labels easier to read.
-        roi = frame[int(h * 0.68):int(h * 0.83), :]
-        if roi.size == 0:
-            return None, 0.0
-        roi = cv2.resize(roi, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_CUBIC)
-        data = pytesseract.image_to_data(
-            roi, config="--psm 11", output_type=pytesseract.Output.DICT
-        )
-        # Combine nearby OCR tokens into short strings; tank names can contain spaces.
-        tokens = []
-        for i, raw in enumerate(data.get("text", [])):
-            token = str(raw).strip()
-            if len(token) < 2:
+        for offset in (4, 6, 8, 11, 14, 18, 22, 27):
+            t = float(battle_start) - offset
+            if t < 0:
+                break
+            cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000.0)
+            ok, frame = cap.read()
+            if not ok or frame is None:
                 continue
             try:
-                conf = float(data["conf"][i])
-            except Exception:
-                conf = 0
-            if conf >= 15:
-                tokens.append((token, int(data["left"][i]), int(data["top"][i]),
-                               int(data["width"][i]), int(data["height"][i]), conf))
-        # Detect the orange selected-card underline, then prefer an OCR match closest
-        # to its horizontal center. This avoids selecting a neighbouring carousel tank.
-        hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
-        orange = cv2.inRange(hsv, (5, 100, 100), (30, 255, 255))
-        underline_y0 = int(orange.shape[0] * 0.72)
-        lower = orange[underline_y0:, :]
-        contours, _ = cv2.findContours(lower, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        underline_x = None
-        best_line = 0
-        for contour in contours:
-            x, y, cw, ch = cv2.boundingRect(contour)
-            if cw >= max(18, int(roi.shape[1] * 0.015)) and cw > ch * 2:
-                if cw > best_line:
-                    best_line = cw
-                    underline_x = x + cw / 2
-        names = sorted(tank_names, key=len, reverse=True)
-        text_all = " ".join(t[0] for t in tokens)
-        normalized_all = _tank_key(text_all)
-        candidates = []
-        for name in names:
-            key = _tank_key(name)
-            if len(key) < 3 or key not in normalized_all:
+                roi, tokens, underline_x = _ocr_carousel(frame)
+            except Exception as e:
+                if log:
+                    log(f"OCR feilet ved {t:.1f}s: {e}")
                 continue
-            # Estimate the OCR token group position using the nearest token whose
-            # normalized text overlaps the name; when unavailable, penalize less.
-            parts = [p for p in re.split(r"\s+", name.strip()) if p]
-            matched = [t for t in tokens if _tank_key(t[0]) in key or key in _tank_key(t[0])]
-            if not matched and len(parts) > 1:
-                matched = [t for t in tokens if _tank_key(t[0]) in [_tank_key(p) for p in parts]]
-            if matched:
-                center = sum(t[1] + t[3] / 2 for t in matched) / len(matched)
-                confidence = sum(t[5] for t in matched) / len(matched)
-            else:
-                center, confidence = 0, 20
-            distance = abs(center - underline_x) if underline_x is not None else 0
-            candidates.append((name, confidence - (distance / max(1, roi.shape[1])) * 35, distance))
-        if not candidates:
-            return None, 0.0
-        candidates.sort(key=lambda item: item[1], reverse=True)
-        name, score, _ = candidates[0]
-        if underline_x is not None and len(candidates) > 1:
-            # If a second OCR match is materially closer to the selected underline,
-            # prefer it instead of guessing from OCR text alone.
-            nearest = sorted(candidates, key=lambda item: item[2])[0]
-            if nearest[2] + roi.shape[1] * 0.03 < candidates[0][2]:
-                name = nearest[0]
-                score = nearest[1]
-        return (name, score) if score >= 18 else (None, score)
-    except Exception:
-        return None, 0.0
+            name, score = match_tank_text(tokens, match_index, underline_x,
+                                          roi.shape[1] if roi.size else 1, preferred)
+            debug.append((t, roi, " ".join(x[0] for x in tokens), name, score))
+            if name and score >= 45:
+                votes[name] = votes.get(name, 0.0) + score
+                # Two agreeing probes is enough; stop early to keep weak PCs fast.
+                if sum(1 for d in debug if d[3] == name and d[4] >= 45) >= 2:
+                    break
     finally:
         cap.release()
+    winner = max(votes.items(), key=lambda kv: kv[1]) if votes else (None, 0.0)
+    if debug_dir is not None and winner[0] is None and debug:
+        # Save what the OCR actually saw, so the screen region can be calibrated.
+        try:
+            Path(debug_dir).mkdir(parents=True, exist_ok=True)
+            with (Path(debug_dir) / f"{label}_ocr.txt").open("w", encoding="utf-8") as f:
+                for t, roi, text, name, score in debug:
+                    f.write(f"{t:.1f}s  treff={name}  score={score:.0f}  tekst={text}\n")
+            for t, roi, *_ in debug[:4]:
+                if roi.size:
+                    ok, buf = cv2.imencode(".jpg", roi)
+                    if ok:
+                        (Path(debug_dir) / f"{label}_{t:.0f}s.jpg").write_bytes(buf.tobytes())
+        except Exception:
+            pass
+    return winner[0], winner[1], votes
+
+
+REPLAY_DIR = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local"))) / "wotblitz" / "DAVAProject" / "replays"
+
+
+def recording_start_epoch(video_path, duration_s):
+    """Wall-clock start of an OBS recording, as a Unix timestamp.
+
+    OBS names files "YYYY-MM-DD HH-MM-SS" in local time by default. If the
+    name has been changed, fall back to file modification time minus duration.
+    """
+    m = re.search(r"(\d{4})-(\d{2})-(\d{2})[ _](\d{2})-(\d{2})-(\d{2})", Path(video_path).stem)
+    if m:
+        y, mo, d, h, mi, se = (int(x) for x in m.groups())
+        return time.mktime((y, mo, d, h, mi, se, 0, 0, -1)), "filnavn"
+    try:
+        return os.path.getmtime(video_path) - float(duration_s or 0), "filtid"
+    except OSError:
+        return None, ""
+
+
+REPLAY_ARCHIVE = Path(os.environ.get("APPDATA", str(Path.home()))) / "WoT Blitz AutoClip" / "replays"
+
+
+def archive_replays(src=REPLAY_DIR, dst=REPLAY_ARCHIVE):
+    """Copy Blitz replays we have not kept yet.
+
+    Blitz appears to keep only the 10 newest replays, so a one-hour session
+    would lose its first battles. Copying them as they appear keeps them all.
+    Returns the number of newly copied files.
+    """
+    copied = 0
+    try:
+        files = list(Path(src).glob("*.wotbreplay"))
+    except OSError:
+        return 0
+    if not files:
+        return 0
+    try:
+        Path(dst).mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return 0
+    for f in files:
+        target = Path(dst) / f.name
+        try:
+            if target.exists() and target.stat().st_size == f.stat().st_size:
+                continue
+            # A replay still being written is skipped until its size settles.
+            size = f.stat().st_size
+            time.sleep(0.2)
+            if f.stat().st_size != size:
+                continue
+            shutil.copy2(f, target)
+            copied += 1
+        except OSError:
+            continue
+    return copied
+
+
+def load_all_replays():
+    """Replays from Blitz' folder plus our archive, de-duplicated by file name."""
+    archive_replays()
+    seen, out = set(), []
+    for r in load_replays(REPLAY_DIR) + load_replays(REPLAY_ARCHIVE):
+        if r["file"] not in seen:
+            seen.add(r["file"])
+            out.append(r)
+    out.sort(key=lambda r: r["start"])
+    return out
+
+
+def load_replays(replay_dir=REPLAY_DIR):
+    """Read meta.json from every Blitz .wotbreplay (a zip archive)."""
+    import zipfile
+    replays = []
+    try:
+        files = list(Path(replay_dir).glob("*.wotbreplay"))
+    except OSError:
+        return replays
+    for path in files:
+        try:
+            with zipfile.ZipFile(path) as z:
+                meta = json.loads(z.read("meta.json").decode("utf-8", "replace"))
+            replays.append({
+                "start": float(meta["battleStartTime"]),
+                "duration": float(meta.get("battleDuration") or 0),
+                "vehicle": str(meta.get("playerVehicleName") or ""),
+                "map": str(meta.get("mapName") or ""),
+                "file": path.name,
+            })
+        except Exception:
+            continue
+    replays.sort(key=lambda r: r["start"])
+    return replays
+
+
+def vehicle_display_name(internal, tank_names):
+    """Map an internal id such as "It17_Semovente_mod_56" to a readable tank name.
+
+    The tank database only has display names, so strip the nation/number prefix
+    and fuzzy-match. Without a confident match, return the cleaned id itself.
+    """
+    import difflib
+    cleaned = re.sub(r"^[A-Za-z]{1,3}\d{1,3}_", "", internal).replace("_", " ").strip() or internal
+    index = _tank_match_index(tank_names)
+    key = _tank_key(cleaned)
+    if key in index:
+        return index[key]
+    close = difflib.get_close_matches(key, list(index), n=1, cutoff=0.8)
+    if close and len(close[0]) >= 4:
+        return index[close[0]]
+    # Prefix match helps when the in-game name adds a suffix ("Bassoto" vs "Bassotto").
+    prefix = [k for k in index if len(key) >= 5 and (k.startswith(key) or key.startswith(k)) and len(k) >= 5]
+    if len(prefix) == 1:
+        return index[prefix[0]]
+    return cleaned
+
+
+def match_replay(replays, battle_abs_start, battle_abs_end, used=()):
+    """Return the replay whose battle start falls inside this clip, or None."""
+    best, best_gap = None, None
+    for r in replays:
+        if r["file"] in used:
+            continue
+        # battleStartTime can be logged a little before the countdown (loading)
+        # or shortly after it; allow a generous window around the clip start.
+        if not (battle_abs_start - 120 <= r["start"] <= battle_abs_end):
+            continue
+        gap = abs(r["start"] - battle_abs_start)
+        if best is None or gap < best_gap:
+            best, best_gap = r, gap
+    return best
 
 
 def choose_video_encoder(ff):
@@ -313,6 +540,10 @@ def _anchor_match(frame, name, source_width, source_height, x_range, y_range):
             best_center = (cx, cy)
 
     return best, best_center
+
+
+COUNTDOWN_COARSE_THRESHOLD = 0.50
+COUNTDOWN_REFINE_THRESHOLD = 0.50
 
 
 def _countdown_score(frame, small=None):
@@ -453,8 +684,11 @@ def _refine_candidates(path, countdown_candidates, lobby_candidates, fps, frame_
         windows.append({"kind": "start", "candidate": candidate, "first": first, "last": last, "found": None})
     for candidate in lobby_candidates:
         first = max(0, int((candidate - 3.0) * fps))
-        last = min(frame_count - 1, int((candidate + 0.6) * fps))
-        windows.append({"kind": "lobby", "candidate": candidate, "first": first, "last": last, "found": None})
+        # Keep scanning after the first possible match so the lobby signal can
+        # be confirmed as persistent instead of accepting one matching frame.
+        last = min(frame_count - 1, int((candidate + 2.0) * fps))
+        windows.append({"kind": "lobby", "candidate": candidate, "first": first, "last": last,
+                        "found": None, "streak_start": None, "streak_count": 0})
 
     windows.sort(key=lambda w: (w["first"], w["last"]))
     if not windows:
@@ -490,14 +724,28 @@ def _refine_candidates(path, countdown_candidates, lobby_candidates, fps, frame_
                     if start_score is None:
                         small = cv2.resize(frame, (960, 540), interpolation=cv2.INTER_AREA)
                         start_score = _countdown_score(frame, small=small)
-                    if start_score >= 0.60:
+                    if start_score >= COUNTDOWN_REFINE_THRESHOLD:
                         window["found"] = idx / fps
                 else:
                     if lobby_score is None:
                         small = cv2.resize(frame, (960, 540), interpolation=cv2.INTER_AREA)
                         lobby_score = _lobby_score(frame, small=small)
+
+                    # A real lobby button remains visible. Brief orange shapes
+                    # during gameplay must not end a clip, even if one frame
+                    # happens to exceed the visual-match threshold.
                     if lobby_score >= 0.72:
-                        window["found"] = idx / fps
+                        if window["streak_start"] is None:
+                            window["streak_start"] = idx
+                            window["streak_count"] = 1
+                        else:
+                            window["streak_count"] += 1
+                        required_frames = max(8, int(round(0.8 * fps)))
+                        if window["streak_count"] >= required_frames:
+                            window["found"] = window["streak_start"] / fps
+                    else:
+                        window["streak_start"] = None
+                        window["streak_count"] = 0
 
     cap.release()
     starts = [w["found"] for w in windows if w["kind"] == "start" and w["found"] is not None]
@@ -564,8 +812,12 @@ def detect_battles(path, progress, log=None):
             # countdown at frame-level in _refine_start. The state machine
             # below still requires a confirmed lobby before accepting a new
             # battle, limiting false positives during gameplay.
-            strong = [tt for tt, ss in recent_cd if ss >= 0.62]
-            if len(strong) >= 2:
+            # Build 46: real countdowns on bright maps score only ~0.53-0.55
+            # (measured on a 1080p OBS recording with a 21:9 letterboxed
+            # game), while in-battle noise peaked at 0.45 as a single sample.
+            # Accept a lower score, but only when it persists for 3 samples.
+            strong = [tt for tt, ss in recent_cd if ss >= COUNTDOWN_COARSE_THRESHOLD]
+            if len(strong) >= 3:
                 candidate = strong[0]
                 if not countdown_candidates or candidate - countdown_candidates[-1] > 8:
                     countdown_candidates.append(candidate)
@@ -671,7 +923,7 @@ def detect_battles(path, progress, log=None):
 
 class App:
     def __init__(self,root):
-        self.root=root; root.title(APP); root.geometry("760x610"); root.minsize(700,560)
+        self.root=root; root.title(APP); root.geometry("760x660"); root.minsize(700,600)
         self.video=None; self.user_dir=False; self.running=False
         p=ttk.Frame(root,padding=14); p.pack(fill="both",expand=True)
         ttk.Label(p,text=APP,font=("Segoe UI",16,"bold")).pack(anchor="w",pady=(0,10))
@@ -680,20 +932,37 @@ class App:
         row=ttk.Frame(p); row.pack(fill="x")
         self.path=tk.StringVar(); ttk.Entry(row,textvariable=self.path,state="readonly").pack(side="left",fill="x",expand=True)
         ttk.Button(row,text="Velg video…",command=self.choose_video).pack(side="left",padx=(8,0))
-        ttk.Label(p,text="Tankgjenkjenning: automatisk").pack(anchor="w",pady=(10,2))
+        ttk.Label(p,text="Tankgjenkjenning:").pack(anchor="w",pady=(10,2))
+        self.mode=tk.StringVar(value=AUTO_MODE)
+        self.mode_box=ttk.Combobox(p,textvariable=self.mode,values=[AUTO_MODE,MANUAL_MODE],state="readonly")
+        self.mode_box.pack(fill="x")
+        self.mode_box.bind("<<ComboboxSelected>>",lambda _=None:(self._update_name_field(),self.tank_changed()))
+        ttk.Label(p,text="Tanktype:").pack(anchor="w",pady=(8,2))
         self.tank_type=tk.StringVar(value=TANK_TYPES[0])
         self.type_box=ttk.Combobox(p,textvariable=self.tank_type,values=TANK_TYPES,state="readonly")
         self.type_box.pack(fill="x")
         self.type_box.bind("<<ComboboxSelected>>",self.tank_type_changed)
 
-        ttk.Label(p,text="Tankliste (brukes ikke ved automatisk behandling):").pack(anchor="w",pady=(8,2))
-        self.tank=tk.StringVar(value=TANKS[0])
-        self.tanks=ttk.Combobox(p,textvariable=self.tank,values=TANKS,state="readonly")
-        self.tanks.pack(fill="x")
-        self.tanks.bind("<<ComboboxSelected>>",self.tank_changed)
+        self._load_tank_preferences()
+        ttk.Label(p,text="Manuell tank (kun når gjenkjenning er «Manuell»):").pack(anchor="w",pady=(8,2))
+        self.tank=tk.StringVar(value="")
+        self.tank_search=tk.StringVar(value="")
+        search_row=ttk.Frame(p); search_row.pack(fill="x")
+        ttk.Entry(search_row,textvariable=self.tank_search).pack(side="left",fill="x",expand=True)
+        self.favorite_button=ttk.Button(search_row,text="☆ Favoritt",command=self.toggle_favorite,state="disabled")
+        self.favorite_button.pack(side="left",padx=(8,0))
+        self.tank_search.trace_add("write",self.tank_search_changed)
+        list_row=ttk.Frame(p); list_row.pack(fill="x",pady=(3,0))
+        self.tanks=tk.Listbox(list_row,height=6,exportselection=False,selectmode="browse")
+        tank_scroll=ttk.Scrollbar(list_row,orient="vertical",command=self.tanks.yview)
+        self.tanks.configure(yscrollcommand=tank_scroll.set)
+        self.tanks.pack(side="left",fill="both",expand=True)
+        tank_scroll.pack(side="right",fill="y")
+        self.tanks.bind("<<ListboxSelect>>",self.tank_selected)
+        self.refresh_tank_suggestions()
 
         ttk.Label(p,text="Nytt filnavn:").pack(anchor="w",pady=(10,2))
-        self.name=tk.StringVar(value="Automatisk tanknavn"); ttk.Entry(p,textvariable=self.name,state="disabled").pack(fill="x")
+        self.name=tk.StringVar(value="Automatisk tanknavn"); self.name_entry=ttk.Entry(p,textvariable=self.name,state="disabled"); self.name_entry.pack(fill="x")
         ttk.Label(p,text="Organisering:").pack(anchor="w",pady=(10,2))
         self.organization=tk.StringVar(value="Én fil per tank – felles mappe")
         self.organization_box=ttk.Combobox(
@@ -707,6 +976,28 @@ class App:
         self.bar=ttk.Progressbar(p,maximum=100); self.bar.pack(fill="x")
         self.status=tk.StringVar(value="Klar. Ingenting starter før START REDIGERING."); ttk.Label(p,textvariable=self.status,wraplength=700).pack(anchor="w",pady=6)
         self.log=tk.Text(p,height=9,state="disabled"); self.log.pack(fill="both",expand=True)
+        self.replay_status=tk.StringVar(value="Replay-vakt: starter…")
+        ttk.Label(p,textvariable=self.replay_status,foreground="#555").pack(anchor="w",pady=(4,0))
+        self.replays_archived=0
+        threading.Thread(target=self.replay_watch,daemon=True).start()
+
+    def replay_watch(self):
+        """Keep copying new Blitz replays while the program is open.
+
+        Polls every 20 s; listing a folder of ~10 files costs next to nothing,
+        so it is safe to leave running while playing on a weak PC.
+        """
+        while True:
+            try:
+                n=archive_replays()
+                self.replays_archived+=n
+                if n: self.msg(f"Replay-vakt: kopierte {n} ny(e) replay(s) til {REPLAY_ARCHIVE}.")
+                state="aktiv" if REPLAY_DIR.exists() else f"fant ikke {REPLAY_DIR}"
+                self.root.after(0,lambda s=state:self.replay_status.set(
+                    f"Replay-vakt: {s} – {self.replays_archived} kopiert denne økten. La programmet stå åpent mens du spiller."))
+            except Exception:
+                pass
+            time.sleep(20)
 
     def msg(self,s):
         self.root.after(0,lambda:(self.log.configure(state="normal"),self.log.insert("end",s+"\n"),self.log.see("end"),self.log.configure(state="disabled")))
@@ -715,11 +1006,21 @@ class App:
     def set_video(self,f):
         f=os.path.abspath(f)
         if Path(f).suffix.lower() not in EXT: return messagebox.showerror(APP,"Velg en videofil.")
-        self.video=f; self.path.set(f); stem=Path(f).stem; tank=self.tank.get() if self.tank.get()!="Velg tank…" else "WoT"
-        self.name.set("Automatisk tanknavn")
+        self.video=f; self.path.set(f); stem=Path(f).stem; tank=self.tank.get() if (not self._auto_mode() and self.tank.get() in TANK_TIERS) else ""
+        self._update_name_field()
         if not self.user_dir: self.out.set(str(Path(f).parent/"WoT Blitz Klipp"/tank))
-        self.status.set("Video valgt. Tankene gjenkjennes automatisk når du trykker START REDIGERING.")
+        self.status.set("Video valgt. Trykk START REDIGERING." if self._auto_mode() else "Video valgt. Velg tank og trykk START REDIGERING.")
         self.msg("Video valgt: "+f)
+    def _auto_mode(self):
+        return self.mode.get()!=MANUAL_MODE
+    def _update_name_field(self):
+        if self._auto_mode():
+            self.name.set("Automatisk tanknavn"); self.name_entry.configure(state="disabled")
+            return
+        self.name_entry.configure(state="normal")
+        t=self.tank.get()
+        if self.video and t in TANK_TIERS:
+            self.name.set(f"{t}_{Path(self.video).stem}_klipp.mp4")
     def drop_video(self,e):
         for f in self.root.tk.splitlist(e.data):
             if Path(f).suffix.lower() in EXT: self.set_video(f); return
@@ -727,31 +1028,115 @@ class App:
     def choose_video(self):
         f=filedialog.askopenfilename(filetypes=[("Video","*.mp4 *.mkv *.avi *.mov *.webm *.ts *.m4v"),("Alle filer","*.*")])
         if f:self.set_video(f)
+    def _load_tank_preferences(self):
+        self.favorites = []
+        self.recent_tanks = []
+        try:
+            if TANK_STATE_PATH.exists():
+                with TANK_STATE_PATH.open("r", encoding="utf-8") as f:
+                    data = json.load(f)
+                known = set(TANK_TIERS)
+                self.favorites = [x for x in data.get("favorites", []) if x in known]
+                self.recent_tanks = [x for x in data.get("recent", []) if x in known][:10]
+        except Exception:
+            self.favorites = []
+            self.recent_tanks = []
+
+    def _save_tank_preferences(self):
+        try:
+            TANK_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+            with TANK_STATE_PATH.open("w", encoding="utf-8") as f:
+                json.dump({"favorites": self.favorites, "recent": self.recent_tanks}, f, ensure_ascii=False, indent=2)
+        except Exception as e:
+            self.msg("Kunne ikke lagre tankfavoritter/-historikk: " + str(e))
+
+    @staticmethod
+    def _normalize_tank_search(value):
+        return "".join(ch for ch in value.casefold() if ch.isalnum())
+
+    def _tank_options(self):
+        tank_type = self.tank_type.get()
+        return [x["name"] for x in TANK_DATA
+                if tank_type == "Alle tanks" or x["type"] == tank_type]
+
+    def refresh_tank_suggestions(self, _=None):
+        if not hasattr(self, "tanks"):
+            return
+        query = self._normalize_tank_search(self.tank_search.get())
+        options = self._tank_options()
+        if query:
+            options = [name for name in options if query in self._normalize_tank_search(name)]
+        favorite_matches = [x for x in self.favorites if x in options]
+        recent_matches = [x for x in self.recent_tanks if x in options and x not in favorite_matches]
+        ordered = favorite_matches + recent_matches + [x for x in options if x not in favorite_matches and x not in recent_matches]
+        self.tanks.delete(0, "end")
+        for name in ordered:
+            self.tanks.insert("end", name)
+        if not ordered:
+            self.tanks.insert("end", "Ingen treff")
+        if self.tank.get() in ordered:
+            index = ordered.index(self.tank.get())
+            self.tanks.selection_clear(0, "end")
+            self.tanks.selection_set(index)
+            self.tanks.see(index)
+        selected = self.tank.get()
+        is_valid = selected in TANK_TIERS
+        self.favorite_button.configure(
+            state="normal" if is_valid else "disabled",
+            text=("★ Favoritt" if selected in self.favorites else "☆ Favoritt")
+        )
+
+    def tank_search_changed(self, *_):
+        self.refresh_tank_suggestions()
+
+    def tank_selected(self, _=None):
+        selection = self.tanks.curselection()
+        if not selection:
+            return
+        selected = self.tanks.get(selection[0])
+        if selected not in TANK_TIERS:
+            return
+        self.tank.set(selected)
+        self.recent_tanks = [selected] + [x for x in self.recent_tanks if x != selected]
+        self.recent_tanks = self.recent_tanks[:10]
+        self._save_tank_preferences()
+        self.tank_changed()
+
+    def toggle_favorite(self):
+        selected = self.tank.get()
+        if selected not in TANK_TIERS:
+            return
+        if selected in self.favorites:
+            self.favorites.remove(selected)
+        else:
+            self.favorites.insert(0, selected)
+        self._save_tank_preferences()
+        self.refresh_tank_suggestions()
+
     def tank_type_changed(self,_=None):
         selected = self.tank.get()
-        values = TANKS_BY_TYPE.get(self.tank_type.get(), TANKS)
-        self.tanks.configure(values=values)
-        if selected in values:
-            self.tank.set(selected)
-        else:
-            self.tank.set("Velg tank…")
+        if selected not in self._tank_options():
+            self.tank.set("")
+        self.refresh_tank_suggestions()
         self.tank_changed()
         self.status.set("Tanktype valgt. Ingenting starter før START REDIGERING.")
 
     def tank_changed(self,_=None):
         t=self.tank.get()
-        if self.video:
-            self.name.set("Automatisk tanknavn")
-            if not self.user_dir:self.out.set(str(Path(self.video).parent/"WoT Blitz Klipp"/t))
+        if self.video and t in TANK_TIERS:
+            self._update_name_field()
+            if not self.user_dir:self.out.set(str(Path(self.video).parent/"WoT Blitz Klipp"/("" if self._auto_mode() else t)))
+        self.refresh_tank_suggestions()
         self.status.set("Tank valgt. Ingenting starter før START REDIGERING.")
+
     def choose_dir(self):
         d=filedialog.askdirectory()
         if d:self.user_dir=True; self.out.set(os.path.abspath(d))
     def start_edit(self):
         if self.running:return
         if not self.video:return messagebox.showwarning(APP,"Velg eller dra inn en video først.")
-        # Tank is selected automatically from the recording; the dropdown is kept only for compatibility with the existing layout.
-
+        if not self._auto_mode():
+            if self.tank.get() not in TANK_TIERS:return messagebox.showwarning(APP,"Velg en tank fra trefflisten, eller slå på automatisk gjenkjenning.")
         if not self.out.get().strip():return messagebox.showwarning(APP,"Velg lagringsmappe.")
         self.running=True; self.start.configure(state="disabled"); self.bar["value"]=0
         threading.Thread(target=self.process,daemon=True).start()
@@ -772,24 +1157,45 @@ class App:
 
             # Tank OCR is a separate pass. detect_battles() and its cut points
             # are deliberately left unchanged.
-            tank_names=[x["name"] for x in TANK_DATA]
             assignments=[]
-            for i,(a,b) in enumerate(segs,1):
-                self.set_status(f"Gjenkjenner tank {i}/{len(segs)}…")
-                # Try the pre-battle garage carousel first, then a few earlier
-                # samples in case the last screen before battle is a queue screen.
-                probes=[max(0.0,a-4.0),max(0.0,a-8.0),max(0.0,a-12.0),max(0.0,a-18.0)]
-                found=None
-                for probe in probes:
-                    name,score=recognize_tank_near_time(self.video,probe+4.0,tank_names)
+            if not self._auto_mode():
+                manual_tank=self.tank.get()
+                self.msg(f"Manuell modus: alle {len(segs)} kamper lagres som {manual_tank}.")
+                assignments=[(manual_tank,a,b,i) for i,(a,b) in enumerate(segs,1)]
+            else:
+                tank_names=[x["name"] for x in TANK_DATA]
+                preferred=list(dict.fromkeys(self.favorites+self.recent_tanks))
+                debug_dir=out/"_tankgjenkjenning"
+                replays=load_all_replays()
+                rec_start,rec_source=recording_start_epoch(self.video,segs[-1][1] if segs else 0)
+                if replays and rec_start:
+                    self.msg(f"Fant {len(replays)} replay-filer (Blitz-mappa + arkivet). Opptaket startet "
+                             f"{time.strftime('%Y-%m-%d %H:%M:%S',time.localtime(rec_start))} (fra {rec_source}).")
+                else:
+                    self.msg(f"Ingen brukbare replay-filer i {REPLAY_DIR}; prøver å lese tanknavn fra videoen.")
+                used_replays=set()
+                for i,(a,b) in enumerate(segs,1):
+                    self.set_status(f"Gjenkjenner tank {i}/{len(segs)}…")
+                    replay=match_replay(replays,rec_start+a,rec_start+b,used_replays) if (replays and rec_start) else None
+                    if replay:
+                        used_replays.add(replay["file"])
+                        name=vehicle_display_name(replay["vehicle"],tank_names)
+                        offset=replay["start"]-(rec_start+a)
+                        self.msg(f"Kamp {i}: replay {replay['file']} → {name} (kart {replay['map']}, "
+                                 f"replay-start {offset:+.0f}s fra klippstart).")
+                        assignments.append((name,a,b,i))
+                        self.set_progress(60+5*i/len(segs))
+                        continue
+                    name,score,votes=recognize_tank_for_battle(
+                        self.video,a,tank_names,preferred,debug_dir,f"kamp_{i:02d}",self.msg)
                     if name:
-                        found=name
-                        self.msg(f"Kamp {i}: OCR fant {name} (score {score:.0f}, prøve {probe:.1f}s).")
-                        break
-                if not found:
-                    found="Ukjent tank"
-                    self.msg(f"Kamp {i}: tanknavn kunne ikke leses sikkert; legges i «Ukjent tank».")
-                assignments.append((found,a,b,i))
+                        others=", ".join(f"{n} {v:.0f}" for n,v in sorted(votes.items(),key=lambda kv:-kv[1]) if n!=name)
+                        self.msg(f"Kamp {i}: OCR fant {name} (score {score:.0f}"+(f"; andre kandidater: {others}" if others else "")+").")
+                    else:
+                        name=UNKNOWN_TANK
+                        self.msg(f"Kamp {i}: tanknavn kunne ikke leses sikkert; legges i «{UNKNOWN_TANK}». Diagnosebilder: {debug_dir}")
+                    assignments.append((name,a,b,i))
+                    self.set_progress(60+5*i/len(segs))
 
             groups={}
             for tank_name,a,b,index in assignments:
@@ -800,22 +1206,22 @@ class App:
                 def run_encode(encoder):
                     cmd=[ff,"-y","-ss",f"{a:.3f}","-i",self.video,"-t",f"{b-a:.3f}",
                          "-map","0:v:0","-map","0:a?"] + encoder + [
-                         "-pix_fmt","yuv420p","-c:a","aac","-b:a","160k",
+                         "-threads","2","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k",
                          "-movflags","+faststart",str(target)]
-                    return subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+                    return subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,**_hidden_subprocess_options())
                 result=run_encode(video_encoder)
                 if result.returncode and "-c:v" in video_encoder and "libx264" not in video_encoder:
                     self.msg("Maskinvarekoding feilet; prøver programvarekoding.")
                     result=run_encode(["-c:v","libx264","-preset","superfast","-crf","18"])
                 if result.returncode:
-                    raise RuntimeError("FFmpeg feilet under klipping:\\n"+result.stderr[-1600:])
+                    raise RuntimeError("FFmpeg feilet under klipping:\n"+result.stderr[-1600:])
 
             temp_dir=Path(tempfile.mkdtemp(prefix="wot_autoclip_"))
             total_parts=sum(len(items) for items in groups.values())
             done_parts=0
             outputs=[]
             for tank_name,items in groups.items():
-                safe_name=re.sub(r'[<>:"/\\\\|?*]+',"_",tank_name).strip(" .") or "Ukjent tank"
+                safe_name=re.sub(r'[<>:"/\\\\|?*]+',"_",tank_name).strip(" .") or UNKNOWN_TANK
                 if self.organization.get()=="Én fil per tank – undermapper":
                     tank_out=out/safe_name
                 else:
@@ -832,29 +1238,33 @@ class App:
                     self.set_progress(65+25*done_parts/max(1,total_parts))
                 safe_stem=re.sub(r'[<>:"/\\\\|?*]+',"_",Path(self.video).stem).strip(" .")
                 dst=tank_out/f"{safe_name}_{safe_stem}_klipp.mp4"
+                if not self._auto_mode() and self.name.get().strip():
+                    manual_name=re.sub(r'[<>:"/\\|?*]+',"_",Path(self.name.get().strip()).name).strip(" .")
+                    if manual_name:
+                        dst=tank_out/(manual_name if manual_name.lower().endswith(".mp4") else manual_name+".mp4")
                 concat_list=temp_dir/f"concat_{len(outputs):03d}.txt"
                 with concat_list.open("w",encoding="utf-8") as f:
                     for part in parts:
-                        safe=str(part).replace("'","'\\\\''")
-                        f.write(f"file '{safe}'\\n")
+                        safe=str(part).replace("'","'\\''")
+                        f.write(f"file '{safe}'\n")
                 if len(parts)==1:
                     shutil.copy2(parts[0],dst)
                 else:
                     self.set_status(f"Slår sammen {len(parts)} kamper for {tank_name}…")
                     cmd=[ff,"-y","-f","concat","-safe","0","-i",str(concat_list),
                          "-map","0","-c","copy","-movflags","+faststart",str(dst)]
-                    r=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+                    r=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,**_hidden_subprocess_options())
                     if r.returncode:
-                        raise RuntimeError("FFmpeg kunne ikke sette sammen klippene:\\n"+r.stderr[-1600:])
+                        raise RuntimeError("FFmpeg kunne ikke sette sammen klippene:\n"+r.stderr[-1600:])
                 outputs.append(dst)
                 self.msg(f"Lagret {len(parts)} kamp(er) for {tank_name}: {dst}")
             self.set_progress(100)
             self.msg(f"Total behandlingstid: {(time.perf_counter()-run_started)/60:.1f} min.")
             self.set_status(f"Ferdig. {len(segs)} kamper fordelt på {len(outputs)} tankvideoer.")
             self.msg("FERDIG: " + " | ".join(str(p) for p in outputs))
-            output_list="\\n".join(str(p) for p in outputs)
+            output_list="\n".join(str(p) for p in outputs)
             self.root.after(0,lambda:messagebox.showinfo(APP,
-                f"Ferdig!\\n{len(segs)} kamper fordelt på {len(outputs)} tankvideoer.\\n\\nLagret i:\\n{output_list}"))
+                f"Ferdig!\n{len(segs)} kamper fordelt på {len(outputs)} tankvideoer.\n\nLagret i:\n{output_list}"))
         except Exception as e:
             self.set_status("Feil – se loggen."); self.msg("FEIL: "+str(e))
             self.root.after(0,lambda:messagebox.showerror(APP,str(e)))
