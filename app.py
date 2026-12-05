@@ -29,6 +29,35 @@ def _hidden_subprocess_options():
         "startupinfo": startupinfo,
     }
 
+def _never_show_console_windows():
+    """Make every child process on Windows start without a console window.
+
+    The EXE is built with --windowed, so a console program started from it
+    (ffmpeg.exe, tesseract.exe, ...) gets a brand new console window unless
+    CREATE_NO_WINDOW is passed. That window takes keyboard and mouse focus
+    for a moment, which interrupts the game. Patching Popen covers every
+    call, including ones made inside libraries such as pytesseract.
+    """
+    if os.name != "nt" or getattr(subprocess.Popen, "_autoclip_hidden", False):
+        return
+    original_init = subprocess.Popen.__init__
+    no_window = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+
+    def hidden_init(self, *args, **kwargs):
+        kwargs["creationflags"] = (kwargs.get("creationflags") or 0) | no_window
+        if kwargs.get("startupinfo") is None:
+            si = subprocess.STARTUPINFO()
+            si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+            si.wShowWindow = subprocess.SW_HIDE
+            kwargs["startupinfo"] = si
+        original_init(self, *args, **kwargs)
+
+    subprocess.Popen.__init__ = hidden_init
+    subprocess.Popen._autoclip_hidden = True
+
+
+_never_show_console_windows()
+
 APP="WoT Blitz AutoClip"
 AUTO_MODE="Automatisk – les tanknavn fra videoen"
 MANUAL_MODE="Manuell – én tank for hele videoen"
@@ -396,6 +425,116 @@ def load_all_replays():
     return out
 
 
+class _PlainUnpickler:
+    """Read the tiny pickle wrapper in battle_results.dat without running code.
+
+    The file is a protocol-2 pickle of (arenaUniqueId, protobuf bytes). A real
+    pickle.load could import and run arbitrary objects, so refuse all globals.
+    """
+    @staticmethod
+    def load(raw):
+        import io, pickle
+
+        class Safe(pickle.Unpickler):
+            def find_class(self, module, name):
+                raise pickle.UnpicklingError("globals not allowed")
+        return Safe(io.BytesIO(raw), encoding="bytes").load()
+
+
+def _pb_fields(buf):
+    """Minimal protobuf reader: list of (field, wiretype, value)."""
+    out, i, n = [], 0, len(buf)
+
+    def varint(i):
+        result = shift = 0
+        while True:
+            if i >= n:
+                raise ValueError("truncated varint")
+            c = buf[i]; i += 1
+            result |= (c & 0x7F) << shift; shift += 7
+            if c < 0x80:
+                return result, i
+    while i < n:
+        key, i = varint(i)
+        field, wt = key >> 3, key & 7
+        if wt == 0:
+            val, i = varint(i)
+        elif wt == 1:
+            val = buf[i:i + 8]; i += 8
+        elif wt == 5:
+            val = buf[i:i + 4]; i += 4
+        elif wt == 2:
+            ln, i = varint(i); val = buf[i:i + ln]; i += ln
+        else:
+            raise ValueError(f"wire type {wt}")
+        out.append((field, wt, val))
+    return out
+
+
+def parse_battle_results(raw):
+    """Pull out what we need from a Blitz battle_results.dat.
+
+    Field numbers were worked out from Mats' own replays (game 11.22):
+      top level 5  = how long the battle itself lasted, in seconds
+      top level 3  = winning team, 8 = the recording player ("author")
+      author 1     = hit points left (0/missing/negative = destroyed)
+      author 102   = the player's team
+    Returns a dict, or None if the file does not look as expected.
+    """
+    try:
+        data = _PlainUnpickler.load(raw)
+        pb = data[1] if isinstance(data, tuple) and len(data) >= 2 else data
+        if isinstance(pb, str):
+            pb = pb.encode("latin-1")
+        top = _pb_fields(bytes(pb))
+    except Exception:
+        return None
+    result = {}
+    for field, wt, val in top:
+        if field == 5 and wt == 0:
+            result["arena_duration"] = float(val)
+        elif field == 3 and wt == 0:
+            result["winner_team"] = int(val)
+        elif field == 8 and wt == 2:
+            try:
+                author = _pb_fields(val)
+            except Exception:
+                continue
+            hp = 0
+            for af, awt, av in author:
+                if af == 1 and awt == 0:
+                    hp = av - (1 << 64) if av >= (1 << 63) else av
+                elif af == 102 and awt == 0:
+                    result["team"] = int(av)
+            result["hp_left"] = int(hp)
+    return result if "arena_duration" in result or "hp_left" in result else None
+
+
+def battle_completeness(replay):
+    """Was the player still in the battle when it ended?
+
+    Returns (True/False/None, reason). None means we cannot tell, and the
+    caller keeps the battle rather than throwing away a good clip.
+    """
+    res = replay.get("results") if replay else None
+    if not res:
+        return None, "replayen mangler kampresultat"
+    if res.get("hp_left", 0) > 0:
+        return True, "overlevde til slutten"
+    arena = res.get("arena_duration")
+    watched = replay.get("duration") or 0
+    if arena and watched:
+        # The replay also covers the countdown, so someone who stays to the
+        # end has watched clearly MORE than the battle lasted. Measured on
+        # Mats' replays: full battles +15..+24 s, half battles -1..-111 s.
+        # (Build 47 used "watched + 10 >= arena", which let a battle he left
+        # 17 s before the end, at -1 s, through as "full".)
+        if watched >= arena + 8:
+            return True, f"ødelagt, men ble til slutten (replay {watched:.0f}s, kamp {arena:.0f}s)"
+        return False, f"ødelagt og forlot kampen etter {watched:.0f}s av {arena:.0f}s"
+    return None, "ødelagt, men kamplengden er ukjent"
+
+
 def load_replays(replay_dir=REPLAY_DIR):
     """Read meta.json from every Blitz .wotbreplay (a zip archive)."""
     import zipfile
@@ -408,7 +547,12 @@ def load_replays(replay_dir=REPLAY_DIR):
         try:
             with zipfile.ZipFile(path) as z:
                 meta = json.loads(z.read("meta.json").decode("utf-8", "replace"))
+                try:
+                    results = parse_battle_results(z.read("battle_results.dat"))
+                except KeyError:
+                    results = None
             replays.append({
+                "results": results,
                 "start": float(meta["battleStartTime"]),
                 "duration": float(meta.get("battleDuration") or 0),
                 "vehicle": str(meta.get("playerVehicleName") or ""),
@@ -421,14 +565,56 @@ def load_replays(replay_dir=REPLAY_DIR):
     return replays
 
 
+# Blitz replays store an internal vehicle id, not the name shown in game.
+# Most ids contain the real name ("It17_Semovente_mod_56"), but some tanks
+# reuse the id of the tank they were built from. The "Oth.._..._Set" tanks
+# are a clear case: fuzzy matching turned AC Ocelote into "Pz VIIF" and
+# AC Rebelde into "Pz VIIIK". Known ids go here, keyed by the id without its
+# nation/number prefix being optional (both forms are checked).
+VEHICLE_ALIASES = {
+    "Oth63_Pz_VllF_Set": "AC Ocelote",
+    "Oth64_Pz_VlllK_Set": "AC Rebelde",
+}
+TANK_ALIAS_PATH = Path(os.environ.get("APPDATA", str(Path.home()))) / "WoT Blitz AutoClip" / "tank_aliases.json"
+
+
+def _user_vehicle_aliases():
+    """Extra id -> name pairs the user can add without a new build.
+
+    File: %APPDATA%\\WoT Blitz AutoClip\\tank_aliases.json, e.g.
+    {"Oth63_Pz_VllF_Set": "AC Ocelote"}
+    """
+    try:
+        with TANK_ALIAS_PATH.open("r", encoding="utf-8") as f:
+            data = json.load(f)
+        return {str(k): str(v) for k, v in data.items() if str(v).strip()}
+    except Exception:
+        return {}
+
+
+def vehicle_name_is_certain(internal):
+    """False when the id is of a kind that is known to hide the real name."""
+    if internal in VEHICLE_ALIASES or internal in _user_vehicle_aliases():
+        return True
+    return not (internal.startswith("Oth") or re.search(r"_Set$", internal))
+
+
 def vehicle_display_name(internal, tank_names):
     """Map an internal id such as "It17_Semovente_mod_56" to a readable tank name.
 
     The tank database only has display names, so strip the nation/number prefix
     and fuzzy-match. Without a confident match, return the cleaned id itself.
+    Ids that reuse another tank's name (see VEHICLE_ALIASES) are never
+    fuzzy-matched: a wrong but plausible name is worse than the raw id.
     """
     import difflib
+    aliases = dict(VEHICLE_ALIASES)
+    aliases.update(_user_vehicle_aliases())
+    if internal in aliases:
+        return aliases[internal]
     cleaned = re.sub(r"^[A-Za-z]{1,3}\d{1,3}_", "", internal).replace("_", " ").strip() or internal
+    if not vehicle_name_is_certain(internal):
+        return internal
     index = _tank_match_index(tank_names)
     key = _tank_key(cleaned)
     if key in index:
@@ -459,22 +645,79 @@ def match_replay(replays, battle_abs_start, battle_abs_end, used=()):
     return best
 
 
-def choose_video_encoder(ff):
-    """Prefer a hardware H.264 encoder, but keep x264 as a safe fallback."""
+SOFTWARE_ENCODER = ["-c:v", "libx264", "-preset", "superfast", "-crf", "18"]
+HARDWARE_ENCODERS = [
+    ("h264_nvenc", ["-c:v", "h264_nvenc", "-preset", "p4", "-rc", "vbr", "-cq", "20", "-b:v", "0"]),
+    ("h264_qsv", ["-c:v", "h264_qsv", "-global_quality", "21"]),
+    ("h264_amf", ["-c:v", "h264_amf", "-quality", "quality", "-qp_i", "20", "-qp_p", "22"]),
+]
+
+
+def encode_args(ff, video, start, length, encoder, target):
+    """The exact FFmpeg command used both for the real cut and the encoder test."""
+    return [ff, "-hide_banner", "-y", "-ss", f"{start:.3f}", "-i", str(video), "-t", f"{length:.3f}",
+            "-map", "0:v:0", "-map", "0:a?"] + encoder + [
+            "-threads", "2", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k",
+            "-movflags", "+faststart", str(target)]
+
+
+def ffmpeg_error_summary(stderr, limit=3):
+    """The lines of FFmpeg's stderr that say what went wrong."""
+    lines = [ln.strip() for ln in (stderr or "").splitlines() if ln.strip()]
+    keys = ("error", "failed", "cannot", "not supported", "no capable", "driver",
+            "nvenc", "invalid", "unable", "no device", "required")
+    # Lines from the encoder itself ("[h264_nvenc @ ...] Cannot load nvcuda.dll")
+    # carry the real reason; the generic "Error while opening encoder" does not.
+    own = [ln for ln in lines if re.match(r"\[h264_(nvenc|qsv|amf) @", ln)]
+    hits = [ln for ln in lines if any(k in ln.lower() for k in keys) and ln not in own]
+    picked = (own[-limit:] + hits)[:limit] if own else (hits or lines)[-limit:]
+    return " | ".join(picked)[:600] or "ingen feilmelding fra FFmpeg"
+
+
+def choose_video_encoder(ff, video, start=0.0, log=None, temp_dir=None):
+    """Pick the fastest encoder that actually works on this PC.
+
+    "ffmpeg -encoders" only lists what the FFmpeg build was compiled with,
+    not what the graphics card and driver can do. So each hardware encoder
+    gets a one-second test encode of the real video with the real settings,
+    and the first one that succeeds is used for every battle. The reason a
+    hardware encoder failed is written to the log.
+    """
+    def say(text):
+        if log:
+            log(text)
     try:
-        result = subprocess.run([ff, "-hide_banner", "-encoders"],
+        listed = subprocess.run([ff, "-hide_banner", "-encoders"],
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                text=True, timeout=20)
-        encoders = result.stdout or ""
+                                text=True, timeout=20, **_hidden_subprocess_options()).stdout or ""
     except Exception:
-        encoders = ""
-    if "h264_nvenc" in encoders:
-        return ["-c:v", "h264_nvenc", "-preset", "p4", "-rc", "vbr", "-cq", "20", "-b:v", "0"]
-    if "h264_qsv" in encoders:
-        return ["-c:v", "h264_qsv", "-global_quality", "21"]
-    if "h264_amf" in encoders:
-        return ["-c:v", "h264_amf", "-quality", "quality", "-qp_i", "20", "-qp_p", "22"]
-    return ["-c:v", "libx264", "-preset", "superfast", "-crf", "18"]
+        listed = ""
+    test_dir = Path(temp_dir or tempfile.gettempdir())
+    for name, args in HARDWARE_ENCODERS:
+        if name not in listed:
+            continue
+        target = test_dir / f"encoder_test_{name}.mp4"
+        try:
+            r = subprocess.run(encode_args(ff, video, start, 1.0, args, target),
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                               timeout=60, **_hidden_subprocess_options())
+            ok = r.returncode == 0 and target.exists() and target.stat().st_size > 0
+            reason = "" if ok else f"kode {r.returncode}: {ffmpeg_error_summary(r.stderr)}"
+        except subprocess.TimeoutExpired:
+            ok, reason = False, "testen brukte over 60 s"
+        except Exception as e:
+            ok, reason = False, str(e)
+        finally:
+            try:
+                target.unlink()
+            except OSError:
+                pass
+        if ok:
+            say(f"Maskinvarekoder {name} virker på denne PC-en.")
+            return args
+        say(f"Maskinvarekoder {name} virker ikke her ({reason}).")
+    say("Bruker programvarekoding (libx264). Det er tregere og bruker mer prosessor.")
+    return list(SOFTWARE_ENCODER)
 
 
 def _green_mask(frame):
@@ -970,6 +1213,9 @@ class App:
             values=["Én fil per tank – felles mappe", "Én fil per tank – undermapper"],
             state="readonly")
         self.organization_box.pack(fill="x")
+        self.full_only=tk.BooleanVar(value=self.full_only_saved)
+        ttk.Checkbutton(p,text="Kun hele kamper (hopp over kamper der jeg ble ødelagt og gikk ut før slutt)",
+                        variable=self.full_only,command=self._save_tank_preferences).pack(anchor="w",pady=(10,0))
         ttk.Label(p,text="Lagre i:").pack(anchor="w",pady=(10,2))
         orow=ttk.Frame(p); orow.pack(fill="x"); self.out=tk.StringVar(); ttk.Entry(orow,textvariable=self.out).pack(side="left",fill="x",expand=True); ttk.Button(orow,text="Velg mappe…",command=self.choose_dir).pack(side="left",padx=(8,0))
         self.start=ttk.Button(p,text="▶  START REDIGERING",command=self.start_edit); self.start.pack(fill="x",ipady=8,pady=14)
@@ -1031,6 +1277,7 @@ class App:
     def _load_tank_preferences(self):
         self.favorites = []
         self.recent_tanks = []
+        self.full_only_saved = False
         try:
             if TANK_STATE_PATH.exists():
                 with TANK_STATE_PATH.open("r", encoding="utf-8") as f:
@@ -1038,6 +1285,7 @@ class App:
                 known = set(TANK_TIERS)
                 self.favorites = [x for x in data.get("favorites", []) if x in known]
                 self.recent_tanks = [x for x in data.get("recent", []) if x in known][:10]
+                self.full_only_saved = bool(data.get("full_battles_only", False))
         except Exception:
             self.favorites = []
             self.recent_tanks = []
@@ -1045,8 +1293,10 @@ class App:
     def _save_tank_preferences(self):
         try:
             TANK_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+            full_only = self.full_only.get() if hasattr(self, "full_only") else self.full_only_saved
             with TANK_STATE_PATH.open("w", encoding="utf-8") as f:
-                json.dump({"favorites": self.favorites, "recent": self.recent_tanks}, f, ensure_ascii=False, indent=2)
+                json.dump({"favorites": self.favorites, "recent": self.recent_tanks,
+                           "full_battles_only": bool(full_only)}, f, ensure_ascii=False, indent=2)
         except Exception as e:
             self.msg("Kunne ikke lagre tankfavoritter/-historikk: " + str(e))
 
@@ -1155,36 +1405,80 @@ class App:
             out=Path(self.out.get()).expanduser()
             out.mkdir(parents=True,exist_ok=True)
 
+            # Match every battle to its Blitz replay once. Used both for the
+            # tank name and for "Kun hele kamper".
+            replays=load_all_replays()
+            rec_start,rec_source=recording_start_epoch(self.video,segs[-1][1] if segs else 0)
+            if replays and rec_start:
+                self.msg(f"Fant {len(replays)} replay-filer (Blitz-mappa + arkivet). Opptaket startet "
+                         f"{time.strftime('%Y-%m-%d %H:%M:%S',time.localtime(rec_start))} (fra {rec_source}).")
+            else:
+                self.msg(f"Ingen brukbare replay-filer i {REPLAY_DIR}.")
+            used_replays=set(); seg_replays=[]
+            for a,b in segs:
+                replay=match_replay(replays,rec_start+a,rec_start+b,used_replays) if (replays and rec_start) else None
+                if replay: used_replays.add(replay["file"])
+                seg_replays.append(replay)
+
+            numbered=list(enumerate(zip(segs,seg_replays),1))
+            if self.full_only.get():
+                kept=[]
+                for i,((a,b),replay) in numbered:
+                    full,why=battle_completeness(replay) if replay else (None,"fant ingen replay")
+                    # Mats' choice (2026-12-05): with "Kun hele kamper" on,
+                    # battles that cannot be judged are skipped too.
+                    if full is False:
+                        self.msg(f"Kamp {i} hoppes over: {why}.")
+                    elif full is None:
+                        self.msg(f"Kamp {i} hoppes over fordi det ikke kan avgjøres om den er hel ({why}).")
+                    else:
+                        kept.append((i,((a,b),replay)))
+                skipped=len(numbered)-len(kept)
+                self.msg(f"Kun hele kamper: beholder {len(kept)} av {len(numbered)} kamper.")
+                numbered=kept
+                if not numbered:
+                    raise RuntimeError(f"Ingen av de {skipped} kampene kunne bekreftes som hele; ingen video ble laget.")
+            else:
+                trimmed=[]
+                for i,((a,b),replay) in numbered:
+                    full,why=battle_completeness(replay) if replay else (None,"")
+                    if full is False:
+                        self.msg(f"Kamp {i}: {why} (tas med fordi «Kun hele kamper» er av).")
+                        # The replay stops when the player leaves the battle;
+                        # the lobby button is only detected a few seconds
+                        # later. Cut at the replay's end so the lobby is left
+                        # out. Only ever shorten, never lengthen, the clip.
+                        replay_end=replay["start"]+replay["duration"]-rec_start+2.0
+                        if a+30<replay_end<b:
+                            self.msg(f"Kamp {i}: kutter lobby-halen, slutter {replay_end:.1f}s i stedet for {b:.1f}s.")
+                            b=replay_end
+                    trimmed.append((i,((a,b),replay)))
+                numbered=trimmed
+
             # Tank OCR is a separate pass. detect_battles() and its cut points
             # are deliberately left unchanged.
             assignments=[]
             if not self._auto_mode():
                 manual_tank=self.tank.get()
-                self.msg(f"Manuell modus: alle {len(segs)} kamper lagres som {manual_tank}.")
-                assignments=[(manual_tank,a,b,i) for i,(a,b) in enumerate(segs,1)]
+                self.msg(f"Manuell modus: alle {len(numbered)} kamper lagres som {manual_tank}.")
+                assignments=[(manual_tank,a,b,i) for i,((a,b),_r) in numbered]
             else:
                 tank_names=[x["name"] for x in TANK_DATA]
                 preferred=list(dict.fromkeys(self.favorites+self.recent_tanks))
                 debug_dir=out/"_tankgjenkjenning"
-                replays=load_all_replays()
-                rec_start,rec_source=recording_start_epoch(self.video,segs[-1][1] if segs else 0)
-                if replays and rec_start:
-                    self.msg(f"Fant {len(replays)} replay-filer (Blitz-mappa + arkivet). Opptaket startet "
-                             f"{time.strftime('%Y-%m-%d %H:%M:%S',time.localtime(rec_start))} (fra {rec_source}).")
-                else:
-                    self.msg(f"Ingen brukbare replay-filer i {REPLAY_DIR}; prøver å lese tanknavn fra videoen.")
-                used_replays=set()
-                for i,(a,b) in enumerate(segs,1):
-                    self.set_status(f"Gjenkjenner tank {i}/{len(segs)}…")
-                    replay=match_replay(replays,rec_start+a,rec_start+b,used_replays) if (replays and rec_start) else None
+                for n,(i,((a,b),replay)) in enumerate(numbered,1):
+                    self.set_status(f"Gjenkjenner tank {n}/{len(numbered)}…")
                     if replay:
-                        used_replays.add(replay["file"])
                         name=vehicle_display_name(replay["vehicle"],tank_names)
+                        if name==replay["vehicle"] and not vehicle_name_is_certain(replay["vehicle"]):
+                            self.msg(f"Kamp {i}: ukjent kjøretøy-ID {replay['vehicle']}. Filen får ID-en som navn. "
+                                     f"Legg til riktig navn i {TANK_ALIAS_PATH}, f.eks. "
+                                     f'{{"{replay["vehicle"]}": "Tanknavn"}}.')
                         offset=replay["start"]-(rec_start+a)
                         self.msg(f"Kamp {i}: replay {replay['file']} → {name} (kart {replay['map']}, "
                                  f"replay-start {offset:+.0f}s fra klippstart).")
                         assignments.append((name,a,b,i))
-                        self.set_progress(60+5*i/len(segs))
+                        self.set_progress(60+5*n/len(numbered))
                         continue
                     name,score,votes=recognize_tank_for_battle(
                         self.video,a,tank_names,preferred,debug_dir,f"kamp_{i:02d}",self.msg)
@@ -1195,28 +1489,29 @@ class App:
                         name=UNKNOWN_TANK
                         self.msg(f"Kamp {i}: tanknavn kunne ikke leses sikkert; legges i «{UNKNOWN_TANK}». Diagnosebilder: {debug_dir}")
                     assignments.append((name,a,b,i))
-                    self.set_progress(60+5*i/len(segs))
+                    self.set_progress(60+5*n/len(numbered))
 
             groups={}
             for tank_name,a,b,index in assignments:
                 groups.setdefault(tank_name,[]).append((a,b,index))
-            video_encoder=choose_video_encoder(ff)
+            temp_dir=Path(tempfile.mkdtemp(prefix="wot_autoclip_"))
+            self.set_status("Tester maskinvarekoding…")
+            video_encoder=choose_video_encoder(ff,self.video,numbered[0][1][0][0],self.msg,temp_dir)
             self.msg("Valgt videokoder: "+" ".join(video_encoder))
             def encode_segment(a,b,target):
+                nonlocal video_encoder
                 def run_encode(encoder):
-                    cmd=[ff,"-y","-ss",f"{a:.3f}","-i",self.video,"-t",f"{b-a:.3f}",
-                         "-map","0:v:0","-map","0:a?"] + encoder + [
-                         "-threads","2","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k",
-                         "-movflags","+faststart",str(target)]
-                    return subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,**_hidden_subprocess_options())
+                    return subprocess.run(encode_args(ff,self.video,a,b-a,encoder,target),
+                                          stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,**_hidden_subprocess_options())
                 result=run_encode(video_encoder)
-                if result.returncode and "-c:v" in video_encoder and "libx264" not in video_encoder:
-                    self.msg("Maskinvarekoding feilet; prøver programvarekoding.")
-                    result=run_encode(["-c:v","libx264","-preset","superfast","-crf","18"])
+                if result.returncode and video_encoder!=SOFTWARE_ENCODER:
+                    self.msg("Maskinvarekoding feilet midt i jobben ("+ffmpeg_error_summary(result.stderr)+
+                             "); bruker programvarekoding resten av jobben.")
+                    video_encoder=list(SOFTWARE_ENCODER)
+                    result=run_encode(video_encoder)
                 if result.returncode:
                     raise RuntimeError("FFmpeg feilet under klipping:\n"+result.stderr[-1600:])
 
-            temp_dir=Path(tempfile.mkdtemp(prefix="wot_autoclip_"))
             total_parts=sum(len(items) for items in groups.values())
             done_parts=0
             outputs=[]
@@ -1260,14 +1555,11 @@ class App:
                 self.msg(f"Lagret {len(parts)} kamp(er) for {tank_name}: {dst}")
             self.set_progress(100)
             self.msg(f"Total behandlingstid: {(time.perf_counter()-run_started)/60:.1f} min.")
-            self.set_status(f"Ferdig. {len(segs)} kamper fordelt på {len(outputs)} tankvideoer.")
+            self.set_status(f"Ferdig. {len(numbered)} kamper fordelt på {len(outputs)} tankvideoer.")
             self.msg("FERDIG: " + " | ".join(str(p) for p in outputs))
-            output_list="\n".join(str(p) for p in outputs)
-            self.root.after(0,lambda:messagebox.showinfo(APP,
-                f"Ferdig!\n{len(segs)} kamper fordelt på {len(outputs)} tankvideoer.\n\nLagret i:\n{output_list}"))
+            # No pop-up here: a dialog would grab focus from the game.
         except Exception as e:
             self.set_status("Feil – se loggen."); self.msg("FEIL: "+str(e))
-            self.root.after(0,lambda:messagebox.showerror(APP,str(e)))
         finally:
             if temp_dir: shutil.rmtree(temp_dir,ignore_errors=True)
             self.running=False; self.root.after(0,lambda:self.start.configure(state="normal"))
