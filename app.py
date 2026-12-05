@@ -1425,17 +1425,19 @@ class App:
                 kept=[]
                 for i,((a,b),replay) in numbered:
                     full,why=battle_completeness(replay) if replay else (None,"fant ingen replay")
+                    # Mats' choice (2026-12-05): with "Kun hele kamper" on,
+                    # battles that cannot be judged are skipped too.
                     if full is False:
                         self.msg(f"Kamp {i} hoppes over: {why}.")
+                    elif full is None:
+                        self.msg(f"Kamp {i} hoppes over fordi det ikke kan avgjøres om den er hel ({why}).")
                     else:
-                        if full is None:
-                            self.msg(f"Kamp {i} beholdes fordi det ikke kan avgjøres om den er hel ({why}).")
                         kept.append((i,((a,b),replay)))
                 skipped=len(numbered)-len(kept)
                 self.msg(f"Kun hele kamper: beholder {len(kept)} av {len(numbered)} kamper.")
                 numbered=kept
                 if not numbered:
-                    raise RuntimeError(f"Alle {skipped} kampene var halve kamper; ingen video ble laget.")
+                    raise RuntimeError(f"Ingen av de {skipped} kampene kunne bekreftes som hele; ingen video ble laget.")
             else:
                 trimmed=[]
                 for i,((a,b),replay) in numbered:
