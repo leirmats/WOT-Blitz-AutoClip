@@ -563,14 +563,56 @@ def load_replays(replay_dir=REPLAY_DIR):
     return replays
 
 
+# Blitz replays store an internal vehicle id, not the name shown in game.
+# Most ids contain the real name ("It17_Semovente_mod_56"), but some tanks
+# reuse the id of the tank they were built from. The "Oth.._..._Set" tanks
+# are a clear case: fuzzy matching turned AC Ocelote into "Pz VIIF" and
+# AC Rebelde into "Pz VIIIK". Known ids go here, keyed by the id without its
+# nation/number prefix being optional (both forms are checked).
+VEHICLE_ALIASES = {
+    "Oth63_Pz_VllF_Set": "AC Ocelote",
+    "Oth64_Pz_VlllK_Set": "AC Rebelde",
+}
+TANK_ALIAS_PATH = Path(os.environ.get("APPDATA", str(Path.home()))) / "WoT Blitz AutoClip" / "tank_aliases.json"
+
+
+def _user_vehicle_aliases():
+    """Extra id -> name pairs the user can add without a new build.
+
+    File: %APPDATA%\\WoT Blitz AutoClip\\tank_aliases.json, e.g.
+    {"Oth63_Pz_VllF_Set": "AC Ocelote"}
+    """
+    try:
+        with TANK_ALIAS_PATH.open("r", encoding="utf-8") as f:
+            data = json.load(f)
+        return {str(k): str(v) for k, v in data.items() if str(v).strip()}
+    except Exception:
+        return {}
+
+
+def vehicle_name_is_certain(internal):
+    """False when the id is of a kind that is known to hide the real name."""
+    if internal in VEHICLE_ALIASES or internal in _user_vehicle_aliases():
+        return True
+    return not (internal.startswith("Oth") or re.search(r"_Set$", internal))
+
+
 def vehicle_display_name(internal, tank_names):
     """Map an internal id such as "It17_Semovente_mod_56" to a readable tank name.
 
     The tank database only has display names, so strip the nation/number prefix
     and fuzzy-match. Without a confident match, return the cleaned id itself.
+    Ids that reuse another tank's name (see VEHICLE_ALIASES) are never
+    fuzzy-matched: a wrong but plausible name is worse than the raw id.
     """
     import difflib
+    aliases = dict(VEHICLE_ALIASES)
+    aliases.update(_user_vehicle_aliases())
+    if internal in aliases:
+        return aliases[internal]
     cleaned = re.sub(r"^[A-Za-z]{1,3}\d{1,3}_", "", internal).replace("_", " ").strip() or internal
+    if not vehicle_name_is_certain(internal):
+        return internal
     index = _tank_match_index(tank_names)
     key = _tank_key(cleaned)
     if key in index:
@@ -1413,6 +1455,10 @@ class App:
                     self.set_status(f"Gjenkjenner tank {n}/{len(numbered)}…")
                     if replay:
                         name=vehicle_display_name(replay["vehicle"],tank_names)
+                        if name==replay["vehicle"] and not vehicle_name_is_certain(replay["vehicle"]):
+                            self.msg(f"Kamp {i}: ukjent kjøretøy-ID {replay['vehicle']}. Filen får ID-en som navn. "
+                                     f"Legg til riktig navn i {TANK_ALIAS_PATH}, f.eks. "
+                                     f'{{"{replay["vehicle"]}": "Tanknavn"}}.')
                         offset=replay["start"]-(rec_start+a)
                         self.msg(f"Kamp {i}: replay {replay['file']} → {name} (kart {replay['map']}, "
                                  f"replay-start {offset:+.0f}s fra klippstart).")
