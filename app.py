@@ -524,10 +524,12 @@ def battle_completeness(replay):
     arena = res.get("arena_duration")
     watched = replay.get("duration") or 0
     if arena and watched:
-        # The replay also covers the ~20 s countdown, so someone who stays to
-        # the end has watched noticeably more than the battle lasted. Allow a
-        # 10 s margin for leaving right as the result screen appears.
-        if watched + 10 >= arena:
+        # The replay also covers the countdown, so someone who stays to the
+        # end has watched clearly MORE than the battle lasted. Measured on
+        # Mats' replays: full battles +15..+24 s, half battles -1..-111 s.
+        # (Build 47 used "watched + 10 >= arena", which let a battle he left
+        # 17 s before the end, at -1 s, through as "full".)
+        if watched >= arena + 8:
             return True, f"ødelagt, men ble til slutten (replay {watched:.0f}s, kamp {arena:.0f}s)"
         return False, f"ødelagt og forlot kampen etter {watched:.0f}s av {arena:.0f}s"
     return None, "ødelagt, men kamplengden er ukjent"
