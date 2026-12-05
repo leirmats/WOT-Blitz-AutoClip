@@ -996,7 +996,7 @@ def _refine_candidates(path, countdown_candidates, lobby_candidates, fps, frame_
     return starts, lobbies
 
 
-def detect_battles(path, progress, log=None):
+def detect_battles(path, progress, log=None, windows=None):
     """Detect complete battles using two strict visual anchors.
 
     Start: the first visible "Battle starts in" countdown.
@@ -1005,6 +1005,9 @@ def detect_battles(path, progress, log=None):
     The detector deliberately rejects isolated matches. A countdown must be
     seen repeatedly in a short time window before it becomes a battle start.
     This prevents green HUD elements inside a battle from creating new clips.
+
+    windows: optional list of (from_s, to_s). When given, only those parts
+    of the video are scanned (replay-guided mode); otherwise all of it.
     """
     cap = cv2.VideoCapture(path)
     if not cap.isOpened():
@@ -1025,65 +1028,86 @@ def detect_battles(path, progress, log=None):
     recent_lobby = []
     last_lobby = -999
 
-    scan_started = time.perf_counter()
-    i = 0
-    while i < n:
-        # Advance each frame, but only retrieve full pixel arrays for samples.
-        # This avoids building a BGR image for every skipped frame.
-        ok = cap.grab()
-        if not ok:
-            break
-
-        if i % step == 0:
-            ok, frame = cap.retrieve()
-            if not ok or frame is None or frame.size == 0:
-                i += 1
+    if windows:
+        frame_ranges = []
+        for a, b in sorted(windows):
+            f0, f1 = max(0, int(a * fps)), min(n, int(b * fps) + 1)
+            if f1 <= f0:
                 continue
+            if frame_ranges and f0 <= frame_ranges[-1][1]:
+                frame_ranges[-1][1] = max(frame_ranges[-1][1], f1)
+            else:
+                frame_ranges.append([f0, f1])
+    else:
+        frame_ranges = [[0, n]]
+    to_scan = max(1, sum(f1 - f0 for f0, f1 in frame_ranges))
+    scanned = 0
 
-            t = i / fps
-            # Resize each sampled frame once and reuse it for the two detectors
-            # that use the normalized 960x540 image. Keep lobby orange-mask
-            # processing on the original frame to preserve component geometry.
-            small = cv2.resize(frame, (960, 540), interpolation=cv2.INTER_AREA)
-            cd = _countdown_score(frame, small=small)
-            lb = _lobby_score(frame, small=small)
+    scan_started = time.perf_counter()
+    for range_first, range_last in frame_ranges:
+      if range_first > 0:
+          cap.set(cv2.CAP_PROP_POS_FRAMES, range_first)
+      recent_cd = []
+      recent_lobby = []
+      i = range_first
+      while i < range_last:
+          # Advance each frame, but only retrieve full pixel arrays for samples.
+          # This avoids building a BGR image for every skipped frame.
+          ok = cap.grab()
+          if not ok:
+              break
 
-            recent_cd.append((t, cd))
-            recent_cd = [(tt, ss) for tt, ss in recent_cd if t - tt <= 2.0]
+          if i % step == 0:
+              ok, frame = cap.retrieve()
+              if not ok or frame is None or frame.size == 0:
+                  i += 1
+                  continue
 
-            # Use a more forgiving coarse threshold, then validate the actual
-            # countdown at frame-level in _refine_start. The state machine
-            # below still requires a confirmed lobby before accepting a new
-            # battle, limiting false positives during gameplay.
-            # Build 46: real countdowns on bright maps score only ~0.53-0.55
-            # (measured on a 1080p OBS recording with a 21:9 letterboxed
-            # game), while in-battle noise peaked at 0.45 as a single sample.
-            # Accept a lower score, but only when it persists for 3 samples.
-            strong = [tt for tt, ss in recent_cd if ss >= COUNTDOWN_COARSE_THRESHOLD]
-            if len(strong) >= 3:
-                candidate = strong[0]
-                if not countdown_candidates or candidate - countdown_candidates[-1] > 8:
-                    countdown_candidates.append(candidate)
-                recent_cd = [(t, cd)]
+              t = i / fps
+              # Resize each sampled frame once and reuse it for the two detectors
+              # that use the normalized 960x540 image. Keep lobby orange-mask
+              # processing on the original frame to preserve component geometry.
+              small = cv2.resize(frame, (960, 540), interpolation=cv2.INTER_AREA)
+              cd = _countdown_score(frame, small=small)
+              lb = _lobby_score(frame, small=small)
 
-            # Require two strong lobby observations close together.
-            # A single orange UI element can appear briefly during normal
-            # gameplay and look like the BATTLE button. The real lobby button
-            # remains visible for several frames/seconds, so persistence is a
-            # much safer signal than one isolated geometry match.
-            recent_lobby.append((t, lb))
-            recent_lobby = [(tt, ss) for tt, ss in recent_lobby if t - tt <= 2.0]
-            # Lobby candidates are also verified at frame-level in
-            # _refine_lobby, which retains its stricter 0.72 threshold.
-            strong_lobbies = [tt for tt, ss in recent_lobby if ss >= 0.62]
-            if len(strong_lobbies) >= 2 and t - last_lobby > 5:
-                lobby_candidates.append(strong_lobbies[0])
-                last_lobby = t
-                recent_lobby = [(t, lb)]
+              recent_cd.append((t, cd))
+              recent_cd = [(tt, ss) for tt, ss in recent_cd if t - tt <= 2.0]
 
-            progress(min(70, 70 * t / dur if dur else 0))
+              # Use a more forgiving coarse threshold, then validate the actual
+              # countdown at frame-level in _refine_start. The state machine
+              # below still requires a confirmed lobby before accepting a new
+              # battle, limiting false positives during gameplay.
+              # Build 46: real countdowns on bright maps score only ~0.53-0.55
+              # (measured on a 1080p OBS recording with a 21:9 letterboxed
+              # game), while in-battle noise peaked at 0.45 as a single sample.
+              # Accept a lower score, but only when it persists for 3 samples.
+              strong = [tt for tt, ss in recent_cd if ss >= COUNTDOWN_COARSE_THRESHOLD]
+              if len(strong) >= 3:
+                  candidate = strong[0]
+                  if not countdown_candidates or candidate - countdown_candidates[-1] > 8:
+                      countdown_candidates.append(candidate)
+                  recent_cd = [(t, cd)]
 
-        i += 1
+              # Require two strong lobby observations close together.
+              # A single orange UI element can appear briefly during normal
+              # gameplay and look like the BATTLE button. The real lobby button
+              # remains visible for several frames/seconds, so persistence is a
+              # much safer signal than one isolated geometry match.
+              recent_lobby.append((t, lb))
+              recent_lobby = [(tt, ss) for tt, ss in recent_lobby if t - tt <= 2.0]
+              # Lobby candidates are also verified at frame-level in
+              # _refine_lobby, which retains its stricter 0.72 threshold.
+              strong_lobbies = [tt for tt, ss in recent_lobby if ss >= 0.62]
+              if len(strong_lobbies) >= 2 and t - last_lobby > 5:
+                  lobby_candidates.append(strong_lobbies[0])
+                  last_lobby = t
+                  recent_lobby = [(t, lb)]
+
+              progress(min(70, 70 * (scanned + i - range_first) / to_scan))
+
+          i += 1
+      scanned += range_last - range_first
 
     cap.release()
     scan_elapsed = time.perf_counter() - scan_started
@@ -1162,6 +1186,63 @@ def detect_battles(path, progress, log=None):
         remaining_starts = [s for s in next_candidates[1:]]
 
     return kept
+
+
+# Replay-guided analysis. Measured on Mats' recordings (2026-12-01):
+# the countdown is found 6-13 s after the replay's battleStartTime, and the
+# lobby 6-24 s after the replay ends. The windows leave room on both sides.
+GUIDE_START_BEFORE, GUIDE_START_AFTER = 10.0, 35.0
+GUIDE_END_BEFORE, GUIDE_END_AFTER = 15.0, 75.0
+# A gap this long between replays may hide a battle without a replay.
+GUIDE_MAX_GAP = 240.0
+
+
+def plan_guided_scan(replays, rec_start, duration, skip_half, log=None):
+    """Decide which parts of the video to scan, from the Blitz replays.
+
+    Returns (windows, expected) or (None, reason). expected is a list of
+    (start_window, end_window) per battle that must be confirmed afterwards.
+    Half battles are left out entirely when skip_half is set (they would be
+    thrown away anyway). Returns None when a battle could be missing its
+    replay, so the caller falls back to scanning the whole video.
+    """
+    if not replays or not rec_start or not duration:
+        return None, "mangler replays eller opptakstid"
+    inside = []
+    for r in replays:
+        rs = r["start"] - rec_start
+        re_ = rs + (r.get("duration") or 0)
+        if re_ > 0 and rs < duration:
+            inside.append((rs, re_, r))
+    if not inside:
+        return None, "ingen replay passer med opptaket"
+    if not skip_half:
+        # With every battle kept, a battle without a replay would be lost.
+        edges = [0.0] + [x for rs, re_, _ in inside for x in (rs, re_)] + [duration]
+        for k in range(0, len(edges), 2):
+            if edges[k + 1] - edges[k] > GUIDE_MAX_GAP:
+                return None, (f"{edges[k + 1] - edges[k]:.0f} s uten replay rundt {edges[k]:.0f}s; "
+                              "kan være en kamp uten replay")
+    windows, expected = [], []
+    for rs, re_, r in inside:
+        full, _why = battle_completeness(r)
+        if skip_half and full is not True:
+            continue
+        sw = (max(0.0, rs - GUIDE_START_BEFORE), min(duration, rs + GUIDE_START_AFTER))
+        ew = (max(0.0, re_ - GUIDE_END_BEFORE), min(duration, re_ + GUIDE_END_AFTER))
+        windows += [sw, ew]
+        expected.append((sw, ew))
+    if not expected:
+        return None, "ingen hele kamper å lete etter"
+    return windows, expected
+
+
+def guided_result_ok(segs, expected):
+    """Every expected battle must have its start and lobby inside its windows."""
+    for (s0, s1), (e0, e1) in expected:
+        if not any(s0 <= a <= s1 and e0 <= b <= e1 for a, b in segs):
+            return False, f"fant ikke kampen som skulle starte rundt {s0 + GUIDE_START_BEFORE:.0f}s"
+    return True, ""
 
 
 class App:
@@ -1396,19 +1477,40 @@ class App:
             ff=find_ffmpeg()
             if not ff: raise RuntimeError("FFmpeg mangler i programmet.")
             run_started = time.perf_counter()
-            self.set_status("Analyserer video…"); self.msg("Starter analyse.")
-            analysis_started = time.perf_counter()
-            segs=detect_battles(self.video,self.set_progress,self.msg)
-            self.msg(f"Analyse ferdig på {(time.perf_counter()-analysis_started)/60:.1f} min.")
-            if not segs: raise RuntimeError("Fant ingen sikre kamper med «Battle starts in».")
-
             out=Path(self.out.get()).expanduser()
             out.mkdir(parents=True,exist_ok=True)
 
+            # Replays first: they say roughly where each battle is, so only
+            # those parts of the video need to be scanned.
+            replays=load_all_replays()
+            cap=cv2.VideoCapture(self.video)
+            fps=cap.get(cv2.CAP_PROP_FPS) or 30
+            video_dur=(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)/fps
+            cap.release()
+            rec_start,rec_source=recording_start_epoch(self.video,video_dur)
+
+            self.set_status("Analyserer video…"); self.msg("Starter analyse.")
+            analysis_started = time.perf_counter()
+            windows,expected=plan_guided_scan(replays,rec_start,video_dur,self.full_only.get(),self.msg)
+            segs=None
+            if windows:
+                covered=sum(b-a for a,b in windows)
+                self.msg(f"Replay-styrt analyse: leter i {len(expected)} kamp(er), "
+                         f"ca. {covered/60:.1f} av {video_dur/60:.1f} min video.")
+                segs=detect_battles(self.video,self.set_progress,self.msg,windows=windows)
+                ok,why=guided_result_ok(segs,expected)
+                if not ok:
+                    self.msg(f"Replay-styrt analyse stemte ikke ({why}); analyserer hele videoen.")
+                    segs=None
+            else:
+                self.msg(f"Analyserer hele videoen ({expected}).")
+            if segs is None:
+                segs=detect_battles(self.video,self.set_progress,self.msg)
+            self.msg(f"Analyse ferdig på {(time.perf_counter()-analysis_started)/60:.1f} min.")
+            if not segs: raise RuntimeError("Fant ingen sikre kamper med «Battle starts in».")
+
             # Match every battle to its Blitz replay once. Used both for the
             # tank name and for "Kun hele kamper".
-            replays=load_all_replays()
-            rec_start,rec_source=recording_start_epoch(self.video,segs[-1][1] if segs else 0)
             if replays and rec_start:
                 self.msg(f"Fant {len(replays)} replay-filer (Blitz-mappa + arkivet). Opptaket startet "
                          f"{time.strftime('%Y-%m-%d %H:%M:%S',time.localtime(rec_start))} (fra {rec_source}).")
