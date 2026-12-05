@@ -1435,10 +1435,21 @@ class App:
                 if not numbered:
                     raise RuntimeError(f"Alle {skipped} kampene var halve kamper; ingen video ble laget.")
             else:
+                trimmed=[]
                 for i,((a,b),replay) in numbered:
                     full,why=battle_completeness(replay) if replay else (None,"")
                     if full is False:
                         self.msg(f"Kamp {i}: {why} (tas med fordi «Kun hele kamper» er av).")
+                        # The replay stops when the player leaves the battle;
+                        # the lobby button is only detected a few seconds
+                        # later. Cut at the replay's end so the lobby is left
+                        # out. Only ever shorten, never lengthen, the clip.
+                        replay_end=replay["start"]+replay["duration"]-rec_start+2.0
+                        if a+30<replay_end<b:
+                            self.msg(f"Kamp {i}: kutter lobby-halen, slutter {replay_end:.1f}s i stedet for {b:.1f}s.")
+                            b=replay_end
+                    trimmed.append((i,((a,b),replay)))
+                numbered=trimmed
 
             # Tank OCR is a separate pass. detect_battles() and its cut points
             # are deliberately left unchanged.
