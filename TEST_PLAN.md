@@ -12,6 +12,7 @@
 - To kamper med samme tank slås sammen til én fil (concat-listen må ha én linje per klipp).
 - Kamp uten lesbart tanknavn havner i «Ukjent tank» og gir diagnosebilder i `_tankgjenkjenning`.
 - Manuell modus oppfører seg som før: én tank, valgfritt filnavn.
-- Sammenslåing: mappe med 2+ videoer av samme tank fra ulike dager gir én fil i «Samlet per tank», i datorekkefølge.
-- Sammenslåing: tank med bare én video og «Ukjent tank» hoppes over med melding i loggen.
-- Sammenslåing kjørt to ganger tar ikke med de samlede filene som kilder.
+- Sammenslåing: oversikten viser alle tanker og klipp; klikk fjerner/setter hake; «Ukjent tank» er uten hake.
+- Sammenslåing: tank med 2+ valgte klipp gir én fil i `<mappe>\<tank>\`, i datorekkefølge, og klippene flyttes til `Brukt`.
+- Sammenslåing: klipp uten hake og tanker med bare ett klipp blir liggende.
+- Sammenslåing kjørt på nytt tar ikke med sammenslåtte videoer eller filer i `Brukt`.

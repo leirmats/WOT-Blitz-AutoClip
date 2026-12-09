@@ -1249,8 +1249,8 @@ def guided_result_ok(segs, expected):
 # ---------------------------------------------------------------------------
 # Merging finished tank videos across runs (Build 52)
 # ---------------------------------------------------------------------------
-MERGED_DIR_NAME = "Samlet per tank"
-_SKIP_DIRS = {MERGED_DIR_NAME.casefold(), "_tankgjenkjenning"}
+USED_DIR_NAME = "Brukt"
+_SKIP_DIRS = {USED_DIR_NAME.casefold(), "_tankgjenkjenning"}
 _CLIP_RE = re.compile(r"^(?P<tank>.+?)_(?P<stem>\d{4}-\d{2}-\d{2}.*)_klipp$")
 
 
@@ -1298,15 +1298,44 @@ def find_tank_clips(root):
 
 
 def merged_clip_name(tank, clips):
-    """File name for one tank's merged video, with the date range it covers."""
+    """File name for one tank's merged video, with the date range it covers.
+
+    It has no "_klipp" ending, so a merged video is never picked up as a
+    source the next time.
+    """
     dates = []
     for c in clips:
         m = re.search(r"\d{4}-\d{2}-\d{2}", Path(c).stem)
         if m:
             dates.append(m.group(0))
-    span = (dates[0] if dates[0] == dates[-1] else f"{dates[0]}_til_{dates[-1]}") if dates else f"{len(clips)}_videoer"
-    safe = re.sub(r'[<>:"/\\|?*]+', "_", tank).strip(" .") or UNKNOWN_TANK
-    return f"{safe}_{span}_samlet.mp4"
+    span = (dates[0] if dates[0] == dates[-1] else f"{dates[0]}_til_{dates[-1]}") if dates else f"{len(clips)}_klipp"
+    return f"{safe_tank_folder(tank)}_{span}.mp4"
+
+
+def safe_tank_folder(tank):
+    return re.sub(r'[<>:"/\\|?*]+', "_", tank).strip(" .") or UNKNOWN_TANK
+
+
+def free_path(path):
+    """path, or path with _2, _3 … added if a file of that name exists."""
+    path = Path(path)
+    n = 2
+    candidate = path
+    while candidate.exists():
+        candidate = path.with_name(f"{path.stem}_{n}{path.suffix}")
+        n += 1
+    return candidate
+
+
+def clip_duration(ff, video):
+    """Length in seconds from FFmpeg's file header, or None."""
+    try:
+        r = subprocess.run([ff, "-hide_banner", "-i", str(video)], stdout=subprocess.PIPE,
+                           stderr=subprocess.PIPE, text=True, timeout=30, **_hidden_subprocess_options())
+        m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", r.stderr or "")
+        return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3)) if m else None
+    except Exception:
+        return None
 
 
 def stream_signature(ff, video):
@@ -1351,7 +1380,8 @@ def concat_clips(ff, clips, dst, temp_dir, video_encoder=None, log=None):
     concat_list = temp_dir / f"merge_{abs(hash(str(dst)))}.txt"
     with concat_list.open("w", encoding="utf-8") as f:
         for c in clips:
-            f.write("file '" + str(c).replace("'", "'\\''") + "'\n")
+            # Absolute paths: FFmpeg reads relative ones from the list's folder.
+            f.write("file '" + str(Path(c).resolve()).replace("'", "'\\''") + "'\n")
     tmp_dst = Path(dst).with_suffix(".tmp.mp4")
     sigs = {stream_signature(ff, c) for c in clips}
     can_copy = len(sigs) == 1 and None not in sigs
@@ -1441,7 +1471,7 @@ class App:
         ttk.Label(p,text="Lagre i:").pack(anchor="w",pady=(10,2))
         orow=ttk.Frame(p); orow.pack(fill="x"); self.out=tk.StringVar(); ttk.Entry(orow,textvariable=self.out).pack(side="left",fill="x",expand=True); ttk.Button(orow,text="Velg mappe…",command=self.choose_dir).pack(side="left",padx=(8,0))
         self.start=ttk.Button(p,text="▶  START REDIGERING",command=self.start_edit); self.start.pack(fill="x",ipady=8,pady=(14,4))
-        self.merge_button=ttk.Button(p,text="Slå sammen ferdige videoer av samme tank…",command=self.start_merge)
+        self.merge_button=ttk.Button(p,text="Slå sammen klipp av samme tank…",command=self.start_merge)
         self.merge_button.pack(fill="x",pady=(0,10))
         self.bar=ttk.Progressbar(p,maximum=100); self.bar.pack(fill="x")
         self.status=tk.StringVar(value="Klar. Ingenting starter før START REDIGERING."); ttk.Label(p,textvariable=self.status,wraplength=700).pack(anchor="w",pady=6)
@@ -1630,38 +1660,101 @@ class App:
         self.running=True; self.start.configure(state="disabled"); self.merge_button.configure(state="disabled"); self.bar["value"]=0
         threading.Thread(target=self.process,daemon=True).start()
     def start_merge(self):
-        """Join finished tank videos from earlier runs: one video per tank."""
+        """Join finished clips of the same tank, after the user has checked a list."""
         if self.running:return
         start_dir=self.out.get().strip() or str(Path.home())
-        d=filedialog.askdirectory(title="Velg mappen med ferdige tankvideoer",initialdir=start_dir)
+        d=filedialog.askdirectory(title="Velg mappen med ferdige tankklipp (f.eks. WOT Blitz Klipp)",initialdir=start_dir)
         if not d:return
-        self.running=True; self.start.configure(state="disabled"); self.merge_button.configure(state="disabled"); self.bar["value"]=0
-        threading.Thread(target=self.merge_folder,args=(Path(d),),daemon=True).start()
-    def merge_folder(self,root):
-        temp_dir=None
+        self._set_busy(True)
+        threading.Thread(target=self.scan_for_merge,args=(Path(d),),daemon=True).start()
+    def _set_busy(self,busy):
+        self.running=busy
+        state="disabled" if busy else "normal"
+        self.root.after(0,lambda:(self.start.configure(state=state),self.merge_button.configure(state=state)))
+        if busy: self.root.after(0,lambda:self.bar.configure(value=0))
+    def scan_for_merge(self,root):
         try:
             ff=find_ffmpeg()
             if not ff: raise RuntimeError("FFmpeg mangler i programmet.")
-            self.set_status("Leter etter ferdige tankvideoer…")
+            self.set_status("Leter etter ferdige tankklipp…")
             groups,skipped=find_tank_clips(root)
             for path in skipped:
                 self.msg(f"Hopper over {path.name}: fant ikke tanknavnet i filnavnet.")
-            unknown=groups.pop(UNKNOWN_TANK,None)
-            if unknown:
-                self.msg(f"Hopper over {len(unknown)} video(er) i «{UNKNOWN_TANK}»: de kan være forskjellige tanker.")
-            single=[t for t,c in groups.items() if len(c)<2]
-            for tank in single:
-                self.msg(f"{tank}: bare én video, ingenting å slå sammen.")
-            todo={t:c for t,c in groups.items() if len(c)>=2}
-            if not todo:
-                raise RuntimeError("Fant ingen tank med mer enn én ferdig video i "+str(root)+".")
-            dest=root/MERGED_DIR_NAME; dest.mkdir(parents=True,exist_ok=True)
+            if not groups:
+                raise RuntimeError("Fant ingen ferdige tankklipp (…_klipp.mp4) i "+str(root)+".")
+            overview={}
+            for tank,clips in groups.items():
+                overview[tank]=[(c,clip_duration(ff,c)) for c in clips]
+            self.set_status("Velg hvilke klipp som skal slås sammen.")
+            self.root.after(0,lambda:self.show_merge_overview(root,overview))
+        except Exception as e:
+            self.set_status("Feil – se loggen."); self.msg("FEIL: "+str(e)); self._set_busy(False)
+    def show_merge_overview(self,root,overview):
+        """One line per clip with date and length; click a line to toggle its check mark."""
+        win=tk.Toplevel(self.root); win.title("Slå sammen klipp av samme tank"); win.geometry("720x480")
+        win.transient(self.root); win.grab_set()
+        ttk.Label(win,text="Klikk på et klipp for å ta det med (☑) eller ikke (☐). En tank trenger minst to klipp med hake.\n"
+                  "Klipp uten hake blir liggende. Klipp som blir brukt, flyttes til mappen «Brukt».",
+                  wraplength=690,padding=(10,8)).pack(anchor="w")
+        frame=ttk.Frame(win,padding=(10,0)); frame.pack(fill="both",expand=True)
+        tree=ttk.Treeview(frame,columns=("len",),selectmode="none")
+        tree.heading("#0",text="Tank / klipp"); tree.heading("len",text="Lengde")
+        tree.column("#0",width=560); tree.column("len",width=90,anchor="e")
+        sb=ttk.Scrollbar(frame,orient="vertical",command=tree.yview); tree.configure(yscrollcommand=sb.set)
+        tree.pack(side="left",fill="both",expand=True); sb.pack(side="right",fill="y")
+        checked={}; paths={}; seconds={}; tank_rows={}
+        def fmt(sec):
+            return "?" if sec is None else f"{int(sec//60)}:{int(sec%60):02d}"
+        def label(iid):
+            return ("☑ " if checked[iid] else "☐ ")+paths[iid].name
+        def refresh_tank(tank):
+            row=tank_rows[tank]; kids=tree.get_children(row)
+            n=sum(checked[k] for k in kids)
+            note="" if n>=2 else "  – blir ikke slått sammen nå"
+            tree.item(row,text=f"{tank}: {n} av {len(kids)} klipp valgt{note}")
+            tree.set(row,"len",fmt(sum(seconds[k] or 0 for k in kids if checked[k])))
+        for tank in sorted(overview,key=str.casefold):
+            row=tree.insert("", "end", text=tank, open=True)
+            tank_rows[tank]=row
+            for path,sec in overview[tank]:
+                iid=tree.insert(row,"end",values=(fmt(sec),))
+                checked[iid]=tank!=UNKNOWN_TANK; paths[iid]=path; seconds[iid]=sec
+                tree.item(iid,text=label(iid))
+            refresh_tank(tank)
+        def toggle(event):
+            iid=tree.identify_row(event.y)
+            if iid in checked:
+                checked[iid]=not checked[iid]; tree.item(iid,text=label(iid))
+                refresh_tank(row_tank[tree.parent(iid)])
+        row_tank={r:t for t,r in tank_rows.items()}
+        tree.bind("<Button-1>",toggle)
+        buttons=ttk.Frame(win,padding=10); buttons.pack(fill="x")
+        def cancel():
+            win.destroy(); self.set_status("Sammenslåing avbrutt. Ingen filer er endret."); self._set_busy(False)
+        def go():
+            plan={}
+            for tank,row in tank_rows.items():
+                chosen=[paths[k] for k in tree.get_children(row) if checked[k]]
+                if len(chosen)>=2: plan[tank]=chosen
+            if not plan:
+                return messagebox.showwarning(APP,"Ingen tank har minst to valgte klipp.",parent=win)
+            win.destroy()
+            threading.Thread(target=self.merge_tanks,args=(root,plan),daemon=True).start()
+        ttk.Button(buttons,text="Avbryt",command=cancel).pack(side="right")
+        ttk.Button(buttons,text="Slå sammen valgte",command=go).pack(side="right",padx=(0,8))
+        win.protocol("WM_DELETE_WINDOW",cancel)
+    def merge_tanks(self,root,plan):
+        temp_dir=None
+        try:
+            ff=find_ffmpeg()
+            used_dir=root/USED_DIR_NAME; used_dir.mkdir(parents=True,exist_ok=True)
             temp_dir=Path(tempfile.mkdtemp(prefix="wot_autoclip_merge_"))
             encoder=None; outputs=[]
-            for n,(tank,clips) in enumerate(todo.items(),1):
-                self.set_status(f"Slår sammen {len(clips)} videoer for {tank} ({n}/{len(todo)})…")
+            for n,(tank,clips) in enumerate(plan.items(),1):
+                self.set_status(f"Slår sammen {len(clips)} klipp for {tank} ({n}/{len(plan)})…")
                 for c in clips: self.msg(f"  {tank}: {c.name}")
-                dst=dest/merged_clip_name(tank,clips)
+                tank_dir=root/safe_tank_folder(tank); tank_dir.mkdir(parents=True,exist_ok=True)
+                dst=free_path(tank_dir/merged_clip_name(tank,clips))
                 sigs={stream_signature(ff,c) for c in clips}
                 if encoder is None and (len(sigs)!=1 or None in sigs):
                     self.set_status("Tester maskinvarekoding…")
@@ -1669,15 +1762,17 @@ class App:
                 how=concat_clips(ff,clips,dst,temp_dir,encoder,self.msg)
                 outputs.append(dst)
                 self.msg(f"Lagret {tank}: {dst}"+(" (uten ny koding)" if how=="copy" else " (kodet på nytt)"))
-                self.set_progress(100*n/len(todo))
-            self.set_status(f"Ferdig. {len(outputs)} samlet(e) tankvideo(er) i {dest}. Originalene er ikke slettet.")
+                for c in clips:
+                    shutil.move(str(c),str(free_path(used_dir/c.name)))
+                self.msg(f"Flyttet {len(clips)} brukte klipp til {used_dir}.")
+                self.set_progress(100*n/len(plan))
+            self.set_status(f"Ferdig. {len(outputs)} sammenslått(e) tankvideo(er). Brukte klipp ligger i {used_dir}.")
             self.msg("FERDIG: " + " | ".join(str(p) for p in outputs))
         except Exception as e:
             self.set_status("Feil – se loggen."); self.msg("FEIL: "+str(e))
         finally:
             if temp_dir: shutil.rmtree(temp_dir,ignore_errors=True)
-            self.running=False
-            self.root.after(0,lambda:(self.start.configure(state="normal"),self.merge_button.configure(state="normal")))
+            self._set_busy(False)
     def _battles_from_video(self, video, vno, nvids, replays, used_replays, out):
         """Find, filter and name the battles in one recording.
 
