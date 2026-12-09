@@ -17,3 +17,7 @@ Første ordentlige Windows-build av den enkle arbeidsflyten:
 Programmet skal ikke analysere eller starte videobehandling før START REDIGERING.
 
 Windows-builden pakker FFmpeg, Tesseract OCR og drag/drop-støtte inn i EXE-en. Favoritter og nylig brukte tanker vektes litt høyere når OCR er usikker.
+
+## Slå sammen videoer av samme tank på tvers av dager (Build 52)
+
+Knappen «Slå sammen ferdige videoer av samme tank…» leser en mappe med ferdige tankvideoer (`<tank>_<dato>…_klipp.mp4`, både felles mappe og undermapper) og lager én video per tank i undermappen `Samlet per tank`, eldste kamp først. Originalene slettes ikke. Like innstillinger gir sammenslåing uten ny koding (sekunder); ulike innstillinger (f.eks. ulik videokoder mellom kjøringer) kodes på nytt. «Ukjent tank» slås ikke sammen.

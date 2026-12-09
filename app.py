@@ -1245,9 +1245,150 @@ def guided_result_ok(segs, expected):
     return True, ""
 
 
+
+# ---------------------------------------------------------------------------
+# Merging finished tank videos across runs (Build 52)
+# ---------------------------------------------------------------------------
+MERGED_DIR_NAME = "Samlet per tank"
+_SKIP_DIRS = {MERGED_DIR_NAME.casefold(), "_tankgjenkjenning"}
+_CLIP_RE = re.compile(r"^(?P<tank>.+?)_(?P<stem>\d{4}-\d{2}-\d{2}.*)_klipp$")
+
+
+def parse_tank_clip(path, root):
+    """(tank name, recording stem) for a video this program saved, else None.
+
+    Saved names are "<tank>_<OBS file name or date>_klipp.mp4". OBS names
+    start with a date, which marks where the tank name ends. With
+    "undermapper" the folder name is the tank, which covers other names too.
+    """
+    path, root = Path(path), Path(root)
+    stem = path.stem
+    if not stem.endswith("_klipp"):
+        return None
+    m = _CLIP_RE.match(stem)
+    if m:
+        return m.group("tank"), m.group("stem")
+    folder = path.parent.name
+    if path.parent != root and stem.startswith(folder + "_"):
+        return folder, stem[len(folder) + 1:-len("_klipp")]
+    return None
+
+
+def find_tank_clips(root):
+    """Finished tank videos under root, grouped per tank, oldest first.
+
+    Returns (groups, skipped): groups maps tank name to a list of paths,
+    skipped lists files whose tank could not be read from the name.
+    """
+    root = Path(root)
+    groups, skipped = {}, []
+    for path in sorted(root.rglob("*.mp4")):
+        rel_dirs = [d.casefold() for d in path.relative_to(root).parts[:-1]]
+        if any(d in _SKIP_DIRS for d in rel_dirs):
+            continue
+        parsed = parse_tank_clip(path, root)
+        if not parsed:
+            if path.stem.endswith("_klipp"):
+                skipped.append(path)
+            continue
+        tank, rec = parsed
+        groups.setdefault(tank, []).append((rec, path.stat().st_mtime, path))
+    ordered = {tank: [p for _rec, _mt, p in sorted(items)] for tank, items in groups.items()}
+    return ordered, skipped
+
+
+def merged_clip_name(tank, clips):
+    """File name for one tank's merged video, with the date range it covers."""
+    dates = []
+    for c in clips:
+        m = re.search(r"\d{4}-\d{2}-\d{2}", Path(c).stem)
+        if m:
+            dates.append(m.group(0))
+    span = (dates[0] if dates[0] == dates[-1] else f"{dates[0]}_til_{dates[-1]}") if dates else f"{len(clips)}_videoer"
+    safe = re.sub(r'[<>:"/\\|?*]+', "_", tank).strip(" .") or UNKNOWN_TANK
+    return f"{safe}_{span}_samlet.mp4"
+
+
+def stream_signature(ff, video):
+    """What must match for FFmpeg to join files without re-encoding.
+
+    Codec, profile, pixel format, size and frame rate for video; codec,
+    sample rate and channels for audio. Bitrates and stream ids are ignored.
+    """
+    try:
+        r = subprocess.run([ff, "-hide_banner", "-i", str(video)], stdout=subprocess.PIPE,
+                           stderr=subprocess.PIPE, text=True, timeout=30, **_hidden_subprocess_options())
+        info = r.stderr or ""
+    except Exception:
+        return None
+    sig = []
+    for line in info.splitlines():
+        m = re.search(r"Stream #\d+:\d+.*?: (Video|Audio): (.*)", line)
+        if not m:
+            continue
+        kind, rest = m.groups()
+        parts = [x.strip() for x in re.split(r",(?![^(]*\))", rest)]
+        if kind == "Video":
+            keep = [parts[0]] + [x for x in parts[1:] if re.match(r"(yuv|nv|rgb|bgr)\w*|\d+x\d+|[\d.]+ fps", x)]
+            keep = [re.sub(r"\s*\[SAR.*?\]", "", x) for x in keep]
+        else:
+            keep = [x for x in parts if not x.endswith("kb/s") and "(default)" not in x]
+        sig.append(kind + ": " + ", ".join(keep))
+    return tuple(sig) or None
+
+
+def concat_clips(ff, clips, dst, temp_dir, video_encoder=None, log=None):
+    """Join clips into dst. Stream copy when the files match, else re-encode.
+
+    Returns "copy" or "encode". Stream copy takes seconds and costs no
+    quality; re-encoding is only needed when the clips came from runs that
+    used different encoders or recording settings.
+    """
+    def say(text):
+        if log:
+            log(text)
+    temp_dir = Path(temp_dir)
+    concat_list = temp_dir / f"merge_{abs(hash(str(dst)))}.txt"
+    with concat_list.open("w", encoding="utf-8") as f:
+        for c in clips:
+            f.write("file '" + str(c).replace("'", "'\\''") + "'\n")
+    tmp_dst = Path(dst).with_suffix(".tmp.mp4")
+    sigs = {stream_signature(ff, c) for c in clips}
+    can_copy = len(sigs) == 1 and None not in sigs
+    if can_copy:
+        cmd = [ff, "-hide_banner", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list),
+               "-map", "0", "-c", "copy", "-movflags", "+faststart", str(tmp_dst)]
+        r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **_hidden_subprocess_options())
+        if r.returncode == 0:
+            os.replace(tmp_dst, dst)
+            return "copy"
+        say("Rask sammenslåing feilet (" + ffmpeg_error_summary(r.stderr) + "); koder på nytt.")
+    else:
+        say("Videoene har ulike innstillinger (f.eks. ulik videokoder), så de må kodes på nytt.")
+    encoder = video_encoder or list(SOFTWARE_ENCODER)
+    cmd = ([ff, "-hide_banner", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list),
+            "-map", "0:v:0", "-map", "0:a?"] + encoder +
+           ["-threads", "2", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k",
+            "-movflags", "+faststart", str(tmp_dst)])
+    r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **_hidden_subprocess_options())
+    if r.returncode and encoder != SOFTWARE_ENCODER:
+        say("Maskinvarekoding feilet (" + ffmpeg_error_summary(r.stderr) + "); bruker programvarekoding.")
+        i = cmd.index(encoder[0])
+        cmd[i:i + len(encoder)] = SOFTWARE_ENCODER
+        r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **_hidden_subprocess_options())
+    if r.returncode:
+        try:
+            tmp_dst.unlink()
+        except OSError:
+            pass
+        raise RuntimeError("FFmpeg kunne ikke slå sammen videoene:\n" + r.stderr[-1600:])
+    os.replace(tmp_dst, dst)
+    return "encode"
+
+
 class App:
     def __init__(self,root):
-        self.root=root; root.title(APP); root.geometry("760x660"); root.minsize(700,600)
+        self.root=root; root.title(APP); root.geometry("760x700"); root.minsize(700,640)
         self.video=None; self.videos=[]; self.user_dir=False; self.running=False
         p=ttk.Frame(root,padding=14); p.pack(fill="both",expand=True)
         ttk.Label(p,text=APP,font=("Segoe UI",16,"bold")).pack(anchor="w",pady=(0,10))
@@ -1299,7 +1440,9 @@ class App:
                         variable=self.full_only,command=self._save_tank_preferences).pack(anchor="w",pady=(10,0))
         ttk.Label(p,text="Lagre i:").pack(anchor="w",pady=(10,2))
         orow=ttk.Frame(p); orow.pack(fill="x"); self.out=tk.StringVar(); ttk.Entry(orow,textvariable=self.out).pack(side="left",fill="x",expand=True); ttk.Button(orow,text="Velg mappe…",command=self.choose_dir).pack(side="left",padx=(8,0))
-        self.start=ttk.Button(p,text="▶  START REDIGERING",command=self.start_edit); self.start.pack(fill="x",ipady=8,pady=14)
+        self.start=ttk.Button(p,text="▶  START REDIGERING",command=self.start_edit); self.start.pack(fill="x",ipady=8,pady=(14,4))
+        self.merge_button=ttk.Button(p,text="Slå sammen ferdige videoer av samme tank…",command=self.start_merge)
+        self.merge_button.pack(fill="x",pady=(0,10))
         self.bar=ttk.Progressbar(p,maximum=100); self.bar.pack(fill="x")
         self.status=tk.StringVar(value="Klar. Ingenting starter før START REDIGERING."); ttk.Label(p,textvariable=self.status,wraplength=700).pack(anchor="w",pady=6)
         self.log=tk.Text(p,height=9,state="disabled"); self.log.pack(fill="both",expand=True)
@@ -1484,8 +1627,57 @@ class App:
         if not self._auto_mode():
             if self.tank.get() not in TANK_TIERS:return messagebox.showwarning(APP,"Velg en tank fra trefflisten, eller slå på automatisk gjenkjenning.")
         if not self.out.get().strip():return messagebox.showwarning(APP,"Velg lagringsmappe.")
-        self.running=True; self.start.configure(state="disabled"); self.bar["value"]=0
+        self.running=True; self.start.configure(state="disabled"); self.merge_button.configure(state="disabled"); self.bar["value"]=0
         threading.Thread(target=self.process,daemon=True).start()
+    def start_merge(self):
+        """Join finished tank videos from earlier runs: one video per tank."""
+        if self.running:return
+        start_dir=self.out.get().strip() or str(Path.home())
+        d=filedialog.askdirectory(title="Velg mappen med ferdige tankvideoer",initialdir=start_dir)
+        if not d:return
+        self.running=True; self.start.configure(state="disabled"); self.merge_button.configure(state="disabled"); self.bar["value"]=0
+        threading.Thread(target=self.merge_folder,args=(Path(d),),daemon=True).start()
+    def merge_folder(self,root):
+        temp_dir=None
+        try:
+            ff=find_ffmpeg()
+            if not ff: raise RuntimeError("FFmpeg mangler i programmet.")
+            self.set_status("Leter etter ferdige tankvideoer…")
+            groups,skipped=find_tank_clips(root)
+            for path in skipped:
+                self.msg(f"Hopper over {path.name}: fant ikke tanknavnet i filnavnet.")
+            unknown=groups.pop(UNKNOWN_TANK,None)
+            if unknown:
+                self.msg(f"Hopper over {len(unknown)} video(er) i «{UNKNOWN_TANK}»: de kan være forskjellige tanker.")
+            single=[t for t,c in groups.items() if len(c)<2]
+            for tank in single:
+                self.msg(f"{tank}: bare én video, ingenting å slå sammen.")
+            todo={t:c for t,c in groups.items() if len(c)>=2}
+            if not todo:
+                raise RuntimeError("Fant ingen tank med mer enn én ferdig video i "+str(root)+".")
+            dest=root/MERGED_DIR_NAME; dest.mkdir(parents=True,exist_ok=True)
+            temp_dir=Path(tempfile.mkdtemp(prefix="wot_autoclip_merge_"))
+            encoder=None; outputs=[]
+            for n,(tank,clips) in enumerate(todo.items(),1):
+                self.set_status(f"Slår sammen {len(clips)} videoer for {tank} ({n}/{len(todo)})…")
+                for c in clips: self.msg(f"  {tank}: {c.name}")
+                dst=dest/merged_clip_name(tank,clips)
+                sigs={stream_signature(ff,c) for c in clips}
+                if encoder is None and (len(sigs)!=1 or None in sigs):
+                    self.set_status("Tester maskinvarekoding…")
+                    encoder=choose_video_encoder(ff,clips[0],0.0,self.msg,temp_dir)
+                how=concat_clips(ff,clips,dst,temp_dir,encoder,self.msg)
+                outputs.append(dst)
+                self.msg(f"Lagret {tank}: {dst}"+(" (uten ny koding)" if how=="copy" else " (kodet på nytt)"))
+                self.set_progress(100*n/len(todo))
+            self.set_status(f"Ferdig. {len(outputs)} samlet(e) tankvideo(er) i {dest}. Originalene er ikke slettet.")
+            self.msg("FERDIG: " + " | ".join(str(p) for p in outputs))
+        except Exception as e:
+            self.set_status("Feil – se loggen."); self.msg("FEIL: "+str(e))
+        finally:
+            if temp_dir: shutil.rmtree(temp_dir,ignore_errors=True)
+            self.running=False
+            self.root.after(0,lambda:(self.start.configure(state="normal"),self.merge_button.configure(state="normal")))
     def _battles_from_video(self, video, vno, nvids, replays, used_replays, out):
         """Find, filter and name the battles in one recording.
 
@@ -1703,7 +1895,7 @@ class App:
             self.set_status("Feil – se loggen."); self.msg("FEIL: "+str(e))
         finally:
             if temp_dir: shutil.rmtree(temp_dir,ignore_errors=True)
-            self.running=False; self.root.after(0,lambda:self.start.configure(state="normal"))
+            self.running=False; self.root.after(0,lambda:(self.start.configure(state="normal"),self.merge_button.configure(state="normal")))
 
 if __name__=="__main__":
     root=TkinterDnD.Tk(); App(root); root.mainloop()
