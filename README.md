@@ -17,3 +17,14 @@ Første ordentlige Windows-build av den enkle arbeidsflyten:
 Programmet skal ikke analysere eller starte videobehandling før START REDIGERING.
 
 Windows-builden pakker FFmpeg, Tesseract OCR og drag/drop-støtte inn i EXE-en. Favoritter og nylig brukte tanker vektes litt høyere når OCR er usikker.
+
+## Slå sammen klipp av samme tank (Build 52)
+
+Knappen «Slå sammen klipp av samme tank…»:
+
+1. Velg mappen med ferdige klipp (f.eks. «WOT Blitz Klipp»). Programmet finner alle `<tank>_<dato>…_klipp.mp4`, også i undermapper, og leser tanknavnet fra filnavnet.
+2. En oversikt viser hvert klipp per tank med lengde. Klikk for å fjerne haken på klipp som ikke skal med. «Ukjent tank» er uten hake.
+3. Hver tank med minst to valgte klipp blir én video, eldste først, uten maksimal lengde, i `WOT Blitz Klipp\<tank>\<tank>_<dato>_til_<dato>.mp4`.
+4. Klipp som er brukt flyttes til `WOT Blitz Klipp\Brukt` (flat mappe). Klipp uten hake og tanker med bare ett klipp blir liggende. Ingenting slettes.
+
+Like innstillinger slås sammen uten ny koding (sekunder). Ulike innstillinger kodes på nytt.
