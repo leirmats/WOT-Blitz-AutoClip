@@ -1,0 +1,3772 @@
+{
+ "A-20": {
+  "name": "A-20",
+  "tier": "IV",
+  "type": "Light"
+ },
+ "A-32": {
+  "name": "A-32",
+  "tier": "IV",
+  "type": "Medium"
+ },
+ "A05_M4_105BD": {
+  "name": "High Score",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "A100_T49": {
+  "name": "T49",
+  "tier": "VIII",
+  "type": "Light"
+ },
+ "A102_T28_concept": {
+  "name": "T28 HTC",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "A104_M4A3E8A": {
+  "name": "Fury",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "A111_T25_Pilot": {
+  "name": "T25 Pilot 1",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "A115_Chrysler_K": {
+  "name": "Chrysler K",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "A116_XM551": {
+  "name": "Sheridan",
+  "tier": "X",
+  "type": "Light"
+ },
+ "A116_XM551_Exp": {
+  "name": "Sheridan Missile",
+  "tier": "X",
+  "type": "Light"
+ },
+ "A117_T26E5": {
+  "name": "T26E5",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "A121_T26E3": {
+  "name": "T26E3 Eagle 7",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "A122_TS-5": {
+  "name": "TS-5",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "A124_T54E2": {
+  "name": "T54E2",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "A125_AEP_1": {
+  "name": "AE Phase I",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "A128_Concept_1b": {
+  "name": "Concept 1B",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "A130_Super_Hellcat": {
+  "name": "Super Hellcat",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "A132_T77": {
+  "name": "T77",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "A136_T42": {
+  "name": "T42",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "A140_ASTRON_REX_105": {
+  "name": "ASTRON Rex",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "A141_M-4-Y": {
+  "name": "M-IV-Y",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "A142_Pawlack_Tank": {
+  "name": "Pawlack Tank",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "A146_TL_7_120": {
+  "name": "TL-7-120",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "A150_MBT_B": {
+  "name": "MBT-B",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "A151_TS_60": {
+  "name": "TS-60",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "A153_XM66F": {
+  "name": "XM66F",
+  "tier": "X",
+  "type": "Tank Destroyer"
+ },
+ "A168_XM_57": {
+  "name": "XM57",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "A175_ATAC": {
+  "name": "ATAC",
+  "tier": "IX",
+  "type": "Light"
+ },
+ "A178_SPHT": {
+  "name": "SPHT",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "A201_Jezevec": {
+  "name": "Jezevec",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "A68_T28D": {
+  "name": "T28 Defender",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "A77_T6M": {
+  "name": "T6E1 Grizzly",
+  "tier": "IV",
+  "type": "Medium"
+ },
+ "A94_T37": {
+  "name": "T37",
+  "tier": "",
+  "type": ""
+ },
+ "A95_T95E6": {
+  "name": "T95E6",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "A99_T92E1": {
+  "name": "T92E1",
+  "tier": "IX",
+  "type": "Light"
+ },
+ "AMX38": {
+  "name": "AMX 38",
+  "tier": "II",
+  "type": "Medium"
+ },
+ "AMX40": {
+  "name": "AMX 40",
+  "tier": "IV",
+  "type": "Medium"
+ },
+ "AMX50_Foch": {
+  "name": "Foch",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "AMX_12t": {
+  "name": "AMX 12 t",
+  "tier": "VI",
+  "type": "Light"
+ },
+ "AMX_13_75": {
+  "name": "AMX 13 75",
+  "tier": "VII",
+  "type": "Light"
+ },
+ "AMX_13_90": {
+  "name": "AMX 13 90",
+  "tier": "VIII",
+  "type": "Light"
+ },
+ "AMX_50B": {
+  "name": "AMX 50 B",
+  "tier": "",
+  "type": ""
+ },
+ "AMX_50Fosh_155": {
+  "name": "Foch 155",
+  "tier": "X",
+  "type": "Tank Destroyer"
+ },
+ "AMX_50_100": {
+  "name": "AMX 50 100",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "AMX_50_120": {
+  "name": "AMX 50 120",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "AMX_50_68t": {
+  "name": "AMX 50 B",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "AMX_AC_Mle1946": {
+  "name": "AMX AC 46",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "AMX_AC_Mle1948": {
+  "name": "AMX AC 48",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "AMX_M4_1945": {
+  "name": "AMX M4 45",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "AMX_dracula": {
+  "name": "Dracula",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "ARL_44": {
+  "name": "ARL 44",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "ARL_44BP": {
+  "name": "Eraser BP44",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "ARL_V39": {
+  "name": "ARL V39",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "AT-1": {
+  "name": "AT-1",
+  "tier": "II",
+  "type": "Tank Destroyer"
+ },
+ "Achilles_FR": {
+  "name": "Charles",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "Akawara": {
+  "name": "O-47",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "B-1bis_captured": {
+  "name": "Pz. B2",
+  "tier": "IV",
+  "type": "Heavy"
+ },
+ "B1": {
+  "name": "B1",
+  "tier": "IV",
+  "type": "Heavy"
+ },
+ "BDR_G1B": {
+  "name": "BDR G1 B",
+  "tier": "V",
+  "type": "Heavy"
+ },
+ "BT-2": {
+  "name": "BT-2",
+  "tier": "II",
+  "type": "Light"
+ },
+ "BT-7": {
+  "name": "BT-7",
+  "tier": "III",
+  "type": "Light"
+ },
+ "BT-SV": {
+  "name": "BT-SV",
+  "tier": "III",
+  "type": "Light"
+ },
+ "Bat-Chat-25CL": {
+  "name": "B-C 25 t Avenir",
+  "tier": "IX",
+  "type": "Light"
+ },
+ "Bat_Chatillon25t": {
+  "name": "B-C 25 t",
+  "tier": "X",
+  "type": "Light"
+ },
+ "CH38_WZ113G-FT": {
+  "name": "WZ-113G FT",
+  "tier": "X",
+  "type": "Tank Destroyer"
+ },
+ "Ch01_Type59": {
+  "name": "Type 59",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "Ch02_Type62": {
+  "name": "Type 62",
+  "tier": "VII",
+  "type": "Light"
+ },
+ "Ch03_WZ-111": {
+  "name": "WZ-111",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Ch04_T34_1": {
+  "name": "T-34-1",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "Ch05_T34_2": {
+  "name": "T-34-2",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "Ch06_Renault_NC31": {
+  "name": "NC-31",
+  "tier": "I",
+  "type": "Light"
+ },
+ "Ch07_Vickers_MkE_Type_BT26": {
+  "name": "VAE Type B",
+  "tier": "I",
+  "type": "Light"
+ },
+ "Ch08_Type97_Chi_Ha": {
+  "name": "Chi-Ha",
+  "tier": "III",
+  "type": "Medium"
+ },
+ "Ch09_M5": {
+  "name": "M5A1 Stuart",
+  "tier": "IV",
+  "type": "Light"
+ },
+ "Ch10_IS2": {
+  "name": "IS-2",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Ch11_110": {
+  "name": "WZ-110",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Ch12_111_1_2_3": {
+  "name": "WZ-111 1-4",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "Ch14_T34_3": {
+  "name": "T-34-3",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "Ch15_59_16": {
+  "name": "59-16",
+  "tier": "VI",
+  "type": "Light"
+ },
+ "Ch15_59_16_BP": {
+  "name": "Wind",
+  "tier": "VI",
+  "type": "Light"
+ },
+ "Ch16_WZ_131": {
+  "name": "WZ-131",
+  "tier": "VII",
+  "type": "Light"
+ },
+ "Ch17_WZ131_1_WZ132": {
+  "name": "WZ-132",
+  "tier": "VIII",
+  "type": "Light"
+ },
+ "Ch18_WZ-120": {
+  "name": "WZ-120",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "Ch19_121": {
+  "name": "WZ-121",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "Ch20_Type58": {
+  "name": "Type 58",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "Ch21_T34": {
+  "name": "Type T-34",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "Ch22_113": {
+  "name": "WZ-113",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "Ch23_112": {
+  "name": "112 Glacial",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Ch24_Type64": {
+  "name": "Type 64",
+  "tier": "VI",
+  "type": "Light"
+ },
+ "Ch25_121_mod_1971B": {
+  "name": "121B",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "Ch26_59_Patton": {
+  "name": "59-Patton",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "Ch28_WZ_132A": {
+  "name": "WZ-132A",
+  "tier": "IX",
+  "type": "Light"
+ },
+ "Ch29_Type_62C_prot": {
+  "name": "WZ-132-1",
+  "tier": "X",
+  "type": "Light"
+ },
+ "Ch34_WZ-131G_FT": {
+  "name": "WZ-131G FT",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "Ch34_WZ-131G_FT_BP": {
+  "name": "Panlong",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "Ch35_T-34-2G_FT": {
+  "name": "T-34-2G FT",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "Ch36_WZ-111-1G_FT": {
+  "name": "WZ-111-1G FT",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "Ch37_WZ-111G_FT": {
+  "name": "WZ-111G FT",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "Ch39_WZ120_1G_FT": {
+  "name": "WZ-120-1G FT",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "Ch40_WZ120G_FT": {
+  "name": "WZ-120G FT",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "Ch41_WZ_111_5A": {
+  "name": "WZ-111 5A",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "Ch42_M41D": {
+  "name": "M41D",
+  "tier": "VII",
+  "type": "Light"
+ },
+ "Ch43_WZ-122_2": {
+  "name": "WZ-122 TM",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "Ch44_114_SP2": {
+  "name": "114 SP2",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "Ch45_WZ_114": {
+  "name": "WZ-114",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "Ch47_BZ_176": {
+  "name": "BZ-176",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "Ch48_BZ_75": {
+  "name": "BZ-75",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "Ch49_BZ_68": {
+  "name": "BZ-68",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "Ch50_BZ_166": {
+  "name": "BZ-166",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Ch51_BZ_58": {
+  "name": "BZ-58",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Ch52_WZ_122_6_F3": {
+  "name": "116-F3",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "Ch56_BZ_74_1": {
+  "name": "BZ-74-1",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "Ch57_BZT_70": {
+  "name": "BZT-70",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "Ch59_BZ58_2": {
+  "name": "BZ-58-2",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "Ch60_Type59_spc": {
+  "name": "Type 59 spc",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "Ch66_121_2_Ziqiang": {
+  "name": "ZQ-90",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "Ch_LT_vz38": {
+  "name": "LT vz. 38",
+  "tier": "II",
+  "type": "Light"
+ },
+ "Ch_WZ-112v2": {
+  "name": "WZ-112-2",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Chi_Ha": {
+  "name": "Chi-Ha",
+  "tier": "III",
+  "type": "Medium"
+ },
+ "Chi_He": {
+  "name": "Chi-He",
+  "tier": "IV",
+  "type": "Medium"
+ },
+ "Chi_Ni": {
+  "name": "Chi-Ni",
+  "tier": "II",
+  "type": "Medium"
+ },
+ "Chi_Nu": {
+  "name": "Chi-Nu",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "Chi_Nu_Kai": {
+  "name": "Chi-Nu Kai",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "Chi_Ri": {
+  "name": "Chi-Ri",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "Chi_To": {
+  "name": "Chi-To",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "Churchill_LL": {
+  "name": "Churchill III",
+  "tier": "V",
+  "type": "Heavy"
+ },
+ "Cz02_T50": {
+  "name": "Škoda T 50",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "Cz04_T50_51": {
+  "name": "TVP T 50/51",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "Cz05_T34-100": {
+  "name": "T-34/100",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "Cz07_TVP_46": {
+  "name": "TVP VTU",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "Cz08_T-25": {
+  "name": "Škoda T 25",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "Cz08_T-25BP": {
+  "name": "Spark",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "Cz08_T-25BPS": {
+  "name": "Aeonix",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "Cz13_T-27": {
+  "name": "Škoda T 27",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "Cz14_Skoda_T-56": {
+  "name": "Škoda T 56",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Cz15_Skoda_T-45": {
+  "name": "Škoda T 45",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Cz16_TNH_T_vz51": {
+  "name": "TNH T Vz. 51",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "Cz17_Vz_55": {
+  "name": "Vz. 55",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "Cz18_TNH_105_1000": {
+  "name": "TNH 105/1000",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Cz19_Vz_44_1": {
+  "name": "Vz. 44-1",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Cz20_ShPTK_TVP_100": {
+  "name": "ShPTK-TVP 100",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "Cz29_Skoda_P-JS": {
+  "name": "Škoda P-JS",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "Cz29_Skoda_P-JS_BP": {
+  "name": "Outcast",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "Cz30_TBT": {
+  "name": "TBT",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "Cz44_Zmije": {
+  "name": "Zmije",
+  "tier": "X",
+  "type": "Tank Destroyer"
+ },
+ "D1": {
+  "name": "D1",
+  "tier": "II",
+  "type": "Light"
+ },
+ "D2": {
+  "name": "D2",
+  "tier": "III",
+  "type": "Heavy"
+ },
+ "DW_II": {
+  "name": "D.W. 2",
+  "tier": "IV",
+  "type": "Heavy"
+ },
+ "DickerMax": {
+  "name": "Dicker Max",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "E-100": {
+  "name": "E 100",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "E-25": {
+  "name": "E 25",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "E-50": {
+  "name": "E 50",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "E-75": {
+  "name": "E 75",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "E50_Ausf_M": {
+  "name": "E 50 M",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "ELC_AMX": {
+  "name": "AMX ELC bis",
+  "tier": "V",
+  "type": "Light"
+ },
+ "F01_Vickers_MkF": {
+  "name": "Vickers Mk. F",
+  "tier": "I",
+  "type": "Light"
+ },
+ "F113_PzV_FR": {
+  "name": "Bretagne Panther",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "F114_Projet_4_1": {
+  "name": "Char Futur 4",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "F115_Lorraine_50t": {
+  "name": "Lorraine 50 t",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "F116_Bat_Chat_Bourrasque": {
+  "name": "B-C Bourrasque",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "F117_Alt_Proto_AMX_30": {
+  "name": "A.P. AMX 30",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "F119_Projet_Murat": {
+  "name": "Projet Murat",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "F11_Renault_G1R": {
+  "name": "Renault G1",
+  "tier": "V",
+  "type": "Heavy"
+ },
+ "F120_Project_Louis": {
+  "name": "Projet Louis",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "F123_ERAC_105_Proto": {
+  "name": "ERAC 105 Proto",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "F126_AMX_13_M24": {
+  "name": "AMX 13 M24",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "F127_ELC_AMX_901_Proto": {
+  "name": "ELC AMX-901",
+  "tier": "VIII",
+  "type": "Light"
+ },
+ "F131_Brennos": {
+  "name": "Brennos",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "F134_Lorraine_120_Alby": {
+  "name": "Lorraine 120 Alby",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "F140_Sentinelle": {
+  "name": "Sentinelle",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "F142_M47_Chevalier": {
+  "name": "M47 Chevalier",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "F19_Lorraine40t": {
+  "name": "Lorraine 40 t",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "F19_Lorraine40t_Com": {
+  "name": "Lorraine Fearless",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "F34_ARL_V39_BP": {
+  "name": "Pirate",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "F68_AMX_Chasseur_de_char_46": {
+  "name": "AMX CDC",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "F69_AMX_13D": {
+  "name": "AMX Defender",
+  "tier": "VIII",
+  "type": "Light"
+ },
+ "F69_AMX_13_57GF": {
+  "name": "AMX 13 57",
+  "tier": "VII",
+  "type": "Light"
+ },
+ "F71_AMX_30_prototype": {
+  "name": "AMX 30 1er prot.",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "F72_AMX_30": {
+  "name": "AMX 30 B",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "F73_M4A1_Revalorise": {
+  "name": "M4A1 Rev.",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "F74_AMX_M4_1949": {
+  "name": "AMX M4 49",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "F75_Char_de_25t": {
+  "name": "B-C 25 t AP",
+  "tier": "IX",
+  "type": "Light"
+ },
+ "F82_AMX_M4_Mle1949_Ter": {
+  "name": "AMX M4 mle. 54",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "F84_Somua_SM": {
+  "name": "Somua SM",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "F89_Canon_dassaut_105": {
+  "name": "AMX CDA 105",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "FCM_36Pak40": {
+  "name": "FCM 36 Pak 40",
+  "tier": "III",
+  "type": "Tank Destroyer"
+ },
+ "FCM_50t": {
+  "name": "FCM 50 t",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "F_AMX-12BP": {
+  "name": "AMXmas",
+  "tier": "VI",
+  "type": "Light"
+ },
+ "Ferdinand": {
+  "name": "Ferdinand",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "Firefly_GuP": {
+  "name": "Firefly Saunders SP",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "G09_Hetzer_GuP": {
+  "name": "Hetzer Kamesan SP",
+  "tier": "",
+  "type": ""
+ },
+ "G100_Gtraktor_Krupp": {
+  "name": "Großtraktor",
+  "tier": "III",
+  "type": "Heavy"
+ },
+ "G103_RU_251": {
+  "name": "Ru 251",
+  "tier": "VIII",
+  "type": "Light"
+ },
+ "G106_PzKpfwPanther_AusfF": {
+  "name": "Panther 8,8",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "G109_Steyr_WT": {
+  "name": "Steyr WT",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "G110_Mauschen": {
+  "name": "Mäuschen",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "G112_JagdPanzer_105": {
+  "name": "Kanonenjagdpanzer",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "G113_SP_I_C": {
+  "name": "SP I C",
+  "tier": "VII",
+  "type": "Light"
+ },
+ "G114_Rheinmetall_Scorpion": {
+  "name": "Skorpion G",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "G115_VK10001P": {
+  "name": "VK 100.01 (P)",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "G118_VK4503": {
+  "name": "VK 45.03",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "G119_Panzer58_SH": {
+  "name": "Schwarzpanzer 58",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "G119_Pz58_Mutz": {
+  "name": "Panzer 58",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "G120_M41_90": {
+  "name": "leKpz M 41 90 mm",
+  "tier": "VIII",
+  "type": "Light"
+ },
+ "G121_Grille_15_L63": {
+  "name": "Grille 15",
+  "tier": "X",
+  "type": "Tank Destroyer"
+ },
+ "G125_Spz_57_Rh": {
+  "name": "Rhm. Pzw.",
+  "tier": "X",
+  "type": "Light"
+ },
+ "G126_HWK_12": {
+  "name": "HWK 12",
+  "tier": "IX",
+  "type": "Light"
+ },
+ "G136_Tiger_131": {
+  "name": "Tiger 131",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "G138_VK16801P": {
+  "name": "VK 168.01 (P)",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "G140_HWK_30": {
+  "name": "HWK 30",
+  "tier": "VIII",
+  "type": "Light"
+ },
+ "G142_M48RPz": {
+  "name": "M48A2 Räumpanzer",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "G144_Kpz_50t": {
+  "name": "Kpz 50 t",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "G147_mPanzer_64": {
+  "name": "Kunze Panzer",
+  "tier": "VII",
+  "type": "Light"
+ },
+ "G148_Elephant": {
+  "name": "Elefant",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "G14_KpfPz_70R": {
+  "name": "Kpz 70 Missile",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "G154_Kpz_07_RH": {
+  "name": "Kpz 07 RH",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "G162_Project_Kpz_07P_E": {
+  "name": "Projekt Kpz. 07P(E)",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "G164_Kpz_Pr_68_P": {
+  "name": "Kpz. Pr.68 (P)",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "G165_Erich_Koncept": {
+  "name": "Erich Konzept I",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "G166_LKpz_70_K": {
+  "name": "LKpz.70 K",
+  "tier": "IX",
+  "type": "Light"
+ },
+ "G167_Tiger_Maus": {
+  "name": "Tiger-Maus",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "G168_KJpz_T_III": {
+  "name": "KJPZ TIII Jäger",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "G190_VK_1602_Quby": {
+  "name": "VK 19.02“闪送宝”",
+  "tier": "VIII",
+  "type": "Light"
+ },
+ "G20_Marder_II": {
+  "name": "Marder II",
+  "tier": "III",
+  "type": "Tank Destroyer"
+ },
+ "G85_Auf_Panther": {
+  "name": "Aufkl. Panther",
+  "tier": "VII",
+  "type": "Light"
+ },
+ "G98_Waffentrager_E100": {
+  "name": "Waffen F1.0",
+  "tier": "X",
+  "type": "Tank Destroyer"
+ },
+ "GAZ-74b": {
+  "name": "SU-85B",
+  "tier": "IV",
+  "type": "Tank Destroyer"
+ },
+ "GB01_Medium_Mark_I": {
+  "name": "Medium I",
+  "tier": "I",
+  "type": "Medium"
+ },
+ "GB03_Cruiser_Mk_I": {
+  "name": "Cruiser I",
+  "tier": "II",
+  "type": "Light"
+ },
+ "GB04_Valentine": {
+  "name": "Valentine Mk. IX",
+  "tier": "IV",
+  "type": "Light"
+ },
+ "GB05_Vickers_Medium_Mk_II": {
+  "name": "Medium II",
+  "tier": "II",
+  "type": "Medium"
+ },
+ "GB06_Vickers_Medium_Mk_III": {
+  "name": "Medium III",
+  "tier": "III",
+  "type": "Medium"
+ },
+ "GB07_Matilda": {
+  "name": "Matilda",
+  "tier": "IV",
+  "type": "Heavy"
+ },
+ "GB08_Churchill_I": {
+  "name": "Churchill I",
+  "tier": "V",
+  "type": "Heavy"
+ },
+ "GB09_Churchill_VII": {
+  "name": "Churchill VII",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "GB09_Churchill_VII_BP": {
+  "name": "Churchill W",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "GB101_FV1066_Senlac": {
+  "name": "FV1066 Senlac",
+  "tier": "VIII",
+  "type": "Light"
+ },
+ "GB106_Cobra": {
+  "name": "Cobra",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "GB108_A46": {
+  "name": "A46 Different",
+  "tier": "VII",
+  "type": "Light"
+ },
+ "GB109_GSOR_1008": {
+  "name": "GSOR 1008",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "GB109_GSOR_1008_Fearless": {
+  "name": "GSOR Fearless",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "GB10_Black_Prince": {
+  "name": "Black Prince",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "GB110_FV4201_Chieftain_Prototype": {
+  "name": "FV4201 Chieftain Proto",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "GB111_Charlemagne": {
+  "name": "Charlemagne",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "GB112_Caliban": {
+  "name": "Caliban",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "GB114_Vickers_MBT_Mk3": {
+  "name": "Vickers MBT",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "GB116_Harry_Hopkins": {
+  "name": "A25 Harry Hopkins I",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "GB11_Caernarvon": {
+  "name": "Caernarvon",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "GB11_Caernarvon_D": {
+  "name": "Caernarvon Defender",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "GB128_Nemesis": {
+  "name": "Nemesis",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "GB12_Conqueror": {
+  "name": "Conqueror",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "GB13_FV215b": {
+  "name": "FV215b",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "GB141_GSOR_the_TANK": {
+  "name": "GSOR the TANK",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "GB144_Cutter": {
+  "name": "Cutter",
+  "tier": "VIII",
+  "type": "Light"
+ },
+ "GB19_Sherman_Firefly": {
+  "name": "Sherman Firefly",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "GB20_Crusader": {
+  "name": "Crusader",
+  "tier": "V",
+  "type": "Light"
+ },
+ "GB21_A27BP": {
+  "name": "Explorer",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "GB21_Cromwell": {
+  "name": "Cromwell",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "GB22_Comet": {
+  "name": "Comet",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "GB23_Centurion": {
+  "name": "Centurion I",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "GB24_Centurion_Mk3": {
+  "name": "Centurion 7/1",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "GB32_Tortoise": {
+  "name": "Tortoise",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "GB35_Sentinel_AC_IV": {
+  "name": "AC IV Sentinel",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "GB39_Universal_CarrierQF2": {
+  "name": "UC 2-pdr",
+  "tier": "II",
+  "type": "Tank Destroyer"
+ },
+ "GB40_Gun_Carrier_BP": {
+  "name": "Dreadnought",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "GB40_Gun_Carrier_Churchill": {
+  "name": "Churchill GC",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "GB41_Challenger": {
+  "name": "Challenger",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "GB42_Valentine_AT": {
+  "name": "Valentine AT",
+  "tier": "III",
+  "type": "Tank Destroyer"
+ },
+ "GB44_Archer_Custom": {
+  "name": "Angry Connor",
+  "tier": "V",
+  "type": "Tank Destroyer"
+ },
+ "GB48_FV215b_183": {
+  "name": "FV215b 183",
+  "tier": "X",
+  "type": "Tank Destroyer"
+ },
+ "GB51_Excelsior": {
+  "name": "Excelsior",
+  "tier": "V",
+  "type": "Heavy"
+ },
+ "GB52_FV201_A45": {
+  "name": "FV201 (A45)",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "GB57_Alecto": {
+  "name": "Alecto",
+  "tier": "IV",
+  "type": "Tank Destroyer"
+ },
+ "GB58_Cruiser_Mk_III": {
+  "name": "Cruiser III",
+  "tier": "II",
+  "type": "Medium"
+ },
+ "GB59_Cruiser_Mk_IV": {
+  "name": "Cruiser IV",
+  "tier": "III",
+  "type": "Medium"
+ },
+ "GB60_Covenanter": {
+  "name": "Covenanter",
+  "tier": "IV",
+  "type": "Light"
+ },
+ "GB63_TOG_II": {
+  "name": "TOG II*",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "GB63_TOG_II_BP": {
+  "name": "Blasteroid",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "GB68_Matilda_Black_Prince": {
+  "name": "Matilda BP",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "GB69_Cruiser_Mk_II": {
+  "name": "Cruiser II",
+  "tier": "I",
+  "type": "Light"
+ },
+ "GB70_FV4202_105": {
+  "name": "FV4202",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "GB71_AT_15A": {
+  "name": "AT 15A",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "GB72_AT15": {
+  "name": "AT 15",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "GB73_AT2": {
+  "name": "AT 2",
+  "tier": "V",
+  "type": "Tank Destroyer"
+ },
+ "GB74_AT8": {
+  "name": "AT 8",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "GB75_AT7": {
+  "name": "AT 7",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "GB76_Mk_VIC": {
+  "name": "Light VIC",
+  "tier": "II",
+  "type": "Light"
+ },
+ "GB80_Charioteer": {
+  "name": "Charioteer",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "GB81_FV4004": {
+  "name": "Conway",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "GB83_4005": {
+  "name": "FV4005",
+  "tier": "X",
+  "type": "Tank Destroyer"
+ },
+ "GB84_Chieftain_Mk6": {
+  "name": "Chieftain Mk. 6",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "GB85_Cromwell_Berlin": {
+  "name": "Cromwell B",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "GB86_Mark_I_Male": {
+  "name": "Mark I Male",
+  "tier": "I",
+  "type": "Heavy"
+ },
+ "GB87_Chieftain_T95_turret": {
+  "name": "Chieftain",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "GB91_Super_Conqueror": {
+  "name": "Super Conqueror",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "GB92_FV217": {
+  "name": "FV217 Badger",
+  "tier": "X",
+  "type": "Tank Destroyer"
+ },
+ "GB93_Caernarvon_AX": {
+  "name": "Action X",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "GB94_Centurion_Mk5-1_RAAC": {
+  "name": "Centurion Mk. 5/1",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "GB97_Chimera": {
+  "name": "Chimera",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "GB99_Turtle_Mk1": {
+  "name": "Turtle Mk. I",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "GB_Centurion_MkDF": {
+  "name": "Defender Mk. 1",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "GB_Churchill_MkVI": {
+  "name": "Churchill Mk. VI",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "GB_Churchill_MkVIII": {
+  "name": "Churchill VIII",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "GB_FV301": {
+  "name": "FV301",
+  "tier": "VIII",
+  "type": "Light"
+ },
+ "GB_Mark_I": {
+  "name": "Mk I* Heavy Tank",
+  "tier": "I",
+  "type": "Heavy"
+ },
+ "GB_Sherman_V": {
+  "name": "Sherman V",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "GB_Vickers_Cruiser": {
+  "name": "Vickers CR",
+  "tier": "IX",
+  "type": "Light"
+ },
+ "GB_Vickers_Light_105": {
+  "name": "Vickers Light",
+  "tier": "X",
+  "type": "Light"
+ },
+ "G_E-75RT": {
+  "name": "Keiler",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "G_E-75TS": {
+  "name": "E 75 TS",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "G_KpfPz_70": {
+  "name": "Kpz 70",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "G_VK3502_BP": {
+  "name": "Barkhan",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "G_VK9001P": {
+  "name": "VK 90.01 (P)",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "H39_captured": {
+  "name": "Pz. 38H",
+  "tier": "II",
+  "type": "Light"
+ },
+ "Ha_Go": {
+  "name": "Ha-Go",
+  "tier": "I",
+  "type": "Light"
+ },
+ "Hetzer": {
+  "name": "Hetzer",
+  "tier": "IV",
+  "type": "Tank Destroyer"
+ },
+ "Hetzer_GuP": {
+  "name": "Hetzer Kamesan SP",
+  "tier": "IV",
+  "type": "Tank Destroyer"
+ },
+ "IS": {
+  "name": "IS",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "IS-2Sh": {
+  "name": "IS-2Sh",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "IS-2_GuP": {
+  "name": "IS-2 Pravda SP",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "IS-3": {
+  "name": "IS-3",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "IS-4": {
+  "name": "IS-4",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "IS-6": {
+  "name": "IS-6",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "IS-6_Fearless": {
+  "name": "IS-6 Fearless",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "IS-7": {
+  "name": "IS-7",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "IS8": {
+  "name": "IS-8",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "ISU-152": {
+  "name": "ISU-152",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "Indien_Panzer": {
+  "name": "Indien-Pz.",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "It08_Progetto_M40_mod65": {
+  "name": "Progetto 65",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "It09_P43_ter": {
+  "name": "P.43 ter",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "It10_P43_BD": {
+  "name": "P.43/06 ann.",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "It10_P43_bis": {
+  "name": "P.43 bis",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "It10_P43_bis_BP": {
+  "name": "Shadowhunter",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "It115_Rinoceronte": {
+  "name": "Rinoceronte",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "It116_Carro_d_assalto_P88": {
+  "name": "Carro d'assalto P.88",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "It117_ProgettoCC55mod54": {
+  "name": "Progetto CC55 mod. 54",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "It119_ProgettoC50mod66": {
+  "name": "Progetto C50 mod. 66",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "It12_Prototipo_Standard_B": {
+  "name": "Standard B",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "It13_Progetto_M35_mod_46": {
+  "name": "Progetto 46",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "It14_P44_Pantera": {
+  "name": "P.44 Pantera",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "It15_Semovente_M41": {
+  "name": "Semovente M41",
+  "tier": "V",
+  "type": "Tank Destroyer"
+ },
+ "It16_Bassoto": {
+  "name": "Bassotto",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "It17_Semovente_mod_56": {
+  "name": "SMV CC-56",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "It18_Semovente_mod_64": {
+  "name": "SMV CC-64",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "It19_Controcarro_1MK2_Ciclope": {
+  "name": "CC 1 Mk. 2",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "It20_Car_Comb_45t": {
+  "name": "Carro 45t",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "It21_Controcarro3_Minotauro": {
+  "name": "Minotauro",
+  "tier": "X",
+  "type": "Tank Destroyer"
+ },
+ "It21_Lion": {
+  "name": "Lion",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "It22_Progetto_C45_mod_71": {
+  "name": "Bisonte C45",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "It30_CC_mod_64_Prem": {
+  "name": "SMV Vipera",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "It34_Toro": {
+  "name": "Toro",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "It35_Felice": {
+  "name": "Felice",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "It38_Donnola": {
+  "name": "Donnola",
+  "tier": "IX",
+  "type": "Light"
+ },
+ "J20_Ho_Ri_type3": {
+  "name": "Ho-Ri",
+  "tier": "X",
+  "type": "Tank Destroyer"
+ },
+ "J20_Type_2605": {
+  "name": "Type 5 Heavy",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "J21_Ho_Ri": {
+  "name": "Ho-Ri T.II",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "J22_Ho_Ri_type96": {
+  "name": "Ho-Ri T.I",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "J23_Chi_To_SPG": {
+  "name": "Chi-To SPG",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "J23_Mi_To": {
+  "name": "O-I Experimental",
+  "tier": "V",
+  "type": "Heavy"
+ },
+ "J24_Mi_To_130_tons": {
+  "name": "O-I",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "J24_Type_57": {
+  "name": "Type 57",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "J25_Type71": {
+  "name": "Type 71",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "J26_Type_68": {
+  "name": "Type 68",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "J27_Chi_Se": {
+  "name": "Chi-Se",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "J28_Ju_To": {
+  "name": "Ju-To",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "J28_O_I_100": {
+  "name": "O-Ni",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "J29_Ju_Nu": {
+  "name": "Ju-Nu",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "J29_Ju_Nu_BP": {
+  "name": "Ferrum",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "J30_Mitsu_108": {
+  "name": "Mitsu 108",
+  "tier": "V",
+  "type": "Heavy"
+ },
+ "J31_Type_5_Ka_Ri": {
+  "name": "Type 5 Ka-Ri",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "J36_Type_63_HT": {
+  "name": "Type 63",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "J38_Type_95_Ji_Ro": {
+  "name": "Type 95 Ji-Ro",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "J39_Type_5_Exp": {
+  "name": "Type 5 H Zetsu",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "J40_Type_4": {
+  "name": "Type 4 Heavy",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "J41_O_I_120": {
+  "name": "O-Ho",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "J49_Kame": {
+  "name": "Kame",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "JagdPanther": {
+  "name": "JPanther",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "JagdPantherII": {
+  "name": "JPanther II",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "JagdPzIV": {
+  "name": "Jg.Pz. IV",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "JagdPzIV_AusfBP": {
+  "name": "Kryos",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "JagdPz_E100": {
+  "name": "Jg.Pz. E 100",
+  "tier": "X",
+  "type": "Tank Destroyer"
+ },
+ "JagdTiger": {
+  "name": "Jagdtiger",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "JagdTiger_SdKfz_185": {
+  "name": "JgTig.8,8 cm",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "JagdTiger_SdKfz_185_Snowstorm": {
+  "name": "JgTig.8,8 cm (2015)",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "K-91": {
+  "name": "K-91",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "KV-13": {
+  "name": "KV-13",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "KV-1s": {
+  "name": "KV-1S",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "KV-1s-BP": {
+  "name": "Thunder",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "KV-220": {
+  "name": "KV-220 T",
+  "tier": "",
+  "type": ""
+ },
+ "KV-220_test": {
+  "name": "KV-220 T",
+  "tier": "V",
+  "type": "Heavy"
+ },
+ "KV-3": {
+  "name": "KV-3",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "KV-5": {
+  "name": "KV-5",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "KV1": {
+  "name": "KV-1",
+  "tier": "V",
+  "type": "Heavy"
+ },
+ "KV2": {
+  "name": "KV-2",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "KV4": {
+  "name": "KV-4",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Ke_Ho": {
+  "name": "Ke-Ho",
+  "tier": "IV",
+  "type": "Light"
+ },
+ "Ke_Ni": {
+  "name": "Ke-Ni",
+  "tier": "III",
+  "type": "Light"
+ },
+ "Ke_Ni_B": {
+  "name": "Ke-Ni Otsu",
+  "tier": "III",
+  "type": "Light"
+ },
+ "Krupp-38D": {
+  "name": "Krupp-38(D)",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "LTP": {
+  "name": "LTP",
+  "tier": "III",
+  "type": "Light"
+ },
+ "Leopard1": {
+  "name": "Leopard 1",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "Lowe": {
+  "name": "Löwe",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Ltraktor": {
+  "name": "L.Tr.",
+  "tier": "I",
+  "type": "Light"
+ },
+ "M-3-Y": {
+  "name": "M-III-Yoh",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "M-3-Y-Midas": {
+  "name": "Scepter",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "M-5-Y": {
+  "name": "M-V-Yoh",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "M-6-Y": {
+  "name": "M-VI-Yoh",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "M-7-Y": {
+  "name": "M-VII-Yoh",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "M103": {
+  "name": "M103",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "M10_Wolverine": {
+  "name": "Wolverine",
+  "tier": "V",
+  "type": "Tank Destroyer"
+ },
+ "M18E2BP": {
+  "name": "BLTZ9000",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "M18_Hellcat": {
+  "name": "Hellcat",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "M22_Locust": {
+  "name": "Locust",
+  "tier": "III",
+  "type": "Light"
+ },
+ "M24_Chaffee": {
+  "name": "Chaffee",
+  "tier": "VI",
+  "type": "Light"
+ },
+ "M24_Chaffee_BP": {
+  "name": "Frosty",
+  "tier": "VI",
+  "type": "Light"
+ },
+ "M2_lt": {
+  "name": "M2 Light",
+  "tier": "I",
+  "type": "Light"
+ },
+ "M2_med": {
+  "name": "M2 Medium",
+  "tier": "III",
+  "type": "Medium"
+ },
+ "M36_BP": {
+  "name": "Enforcer",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "M36_Slagger": {
+  "name": "Jackson",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "M3_Grant": {
+  "name": "M3 Lee",
+  "tier": "IV",
+  "type": "Medium"
+ },
+ "M3_Stuart": {
+  "name": "M3 Stuart",
+  "tier": "II",
+  "type": "Light"
+ },
+ "M3_Stuart_LL": {
+  "name": "M3 Light",
+  "tier": "III",
+  "type": "Light"
+ },
+ "M41_Bulldog": {
+  "name": "M41 Bulldog",
+  "tier": "VII",
+  "type": "Light"
+ },
+ "M46_CL": {
+  "name": "M46 Jaguar",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "M46_Patton": {
+  "name": "M46 Patton",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "M48A1": {
+  "name": "M48 Patton",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "M4A2E4": {
+  "name": "M4A2E4",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "M4A3E8TU": {
+  "name": "Sherman Easy 8",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "M4A3E8TUR": {
+  "name": "Sherman Easy 8",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "M4A3E8_BP": {
+  "name": "Rudolph",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "M4A3E8_Sherman": {
+  "name": "M4A3E8",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "M4_Sherman": {
+  "name": "M4 Sherman",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "M5_Stuart": {
+  "name": "M5 Stuart",
+  "tier": "III",
+  "type": "Light"
+ },
+ "M6": {
+  "name": "M6",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "M60": {
+  "name": "M60",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "M6A2E1": {
+  "name": "M6A2E1",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "M6A2E1_exp": {
+  "name": "M6A2E1 EXP",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "M6E2BP": {
+  "name": "Magnus",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "M6E2V2_BP": {
+  "name": "Cyborg",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "M7_med": {
+  "name": "M7",
+  "tier": "IV",
+  "type": "Medium"
+ },
+ "M8A1": {
+  "name": "M8A1",
+  "tier": "IV",
+  "type": "Tank Destroyer"
+ },
+ "MS-1": {
+  "name": "MS-1 mod. 1",
+  "tier": "I",
+  "type": "Light"
+ },
+ "MS-1obr21": {
+  "name": "MS-1",
+  "tier": "II",
+  "type": "Light"
+ },
+ "MT25": {
+  "name": "MT-25",
+  "tier": "VI",
+  "type": "Light"
+ },
+ "Matilda_II_LL": {
+  "name": "Matilda IV",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "Maus": {
+  "name": "Maus",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "NC27": {
+  "name": "R. Otsu",
+  "tier": "I",
+  "type": "Light"
+ },
+ "Nashorn": {
+  "name": "Nashorn",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "Nashorn_BP": {
+  "name": "Epsilon",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "Object252": {
+  "name": "IS-6",
+  "tier": "",
+  "type": ""
+ },
+ "Object252_Fearless": {
+  "name": "IS-6 Fearless",
+  "tier": "",
+  "type": ""
+ },
+ "Object263": {
+  "name": "Obj. 263",
+  "tier": "X",
+  "type": "Tank Destroyer"
+ },
+ "Object268": {
+  "name": "Obj. 268",
+  "tier": "X",
+  "type": "Tank Destroyer"
+ },
+ "Object_140": {
+  "name": "Obj. 140",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "Object_704": {
+  "name": "Obj. 704",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "Object_907": {
+  "name": "Obj. 907",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "Oth06_Sega_Lupus": {
+  "name": "Lupus",
+  "tier": "",
+  "type": ""
+ },
+ "Oth08_WH_Vindicator": {
+  "name": "Vindicator UM",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "Oth09_WH_Predator": {
+  "name": "Predator UM",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Oth10_WarDuck": {
+  "name": "WarDuck",
+  "tier": "I",
+  "type": "Medium"
+ },
+ "Oth11_T-55A": {
+  "name": "T 55A",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "Oth12_Sega_Hafen": {
+  "name": "Hafen",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "Oth14_MdM_AshKnight": {
+  "name": "Gravedigger",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Oth15_RustCrab": {
+  "name": "Scavenger",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "Oth16_KV_TG": {
+  "name": "Smasher",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Oth17_BDT-5A": {
+  "name": "Y5 T-34",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "Oth18_BDT-5B": {
+  "name": "Y5 Firefly",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "Oth19_BDT-5C": {
+  "name": "Y5 ELC bis",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "Oth20_M4FL10": {
+  "name": "M4/FL10",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "Oth22_Sega_Vulcan": {
+  "name": "Vulcan",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Oth23_Werewolf": {
+  "name": "Lycan",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Oth24_StuH_42HW": {
+  "name": "Nightmare",
+  "tier": "V",
+  "type": "Tank Destroyer"
+ },
+ "Oth25_HWT20_FalconFire": {
+  "name": "Annihilator",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Oth26_StrvM42HW": {
+  "name": "Spike",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "Oth27_M24_AMX": {
+  "name": "Titan T24 57",
+  "tier": "VI",
+  "type": "Light"
+ },
+ "Oth28_Sturmfeur_HW": {
+  "name": "Titan H-Nd",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Oth29_A15HW": {
+  "name": "Titan Mk. I",
+  "tier": "V",
+  "type": "Light"
+ },
+ "Oth30_T54MS": {
+  "name": "Titan-54d",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "Oth31_T150BP": {
+  "name": "Titan-150",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "Oth33_Blizzard_BP": {
+  "name": "Rover",
+  "tier": "VI",
+  "type": "Light"
+ },
+ "Oth34_PanzerMummy": {
+  "name": "Pharaoh",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Oth35_PanzerMejai": {
+  "name": "Medjay",
+  "tier": "V",
+  "type": "Heavy"
+ },
+ "Oth36_Indien_Panzer_S1": {
+  "name": "Magnate",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "Oth37_T26_E4_SuperPershing_S1": {
+  "name": "Fixer",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "Oth38_50TP_Tyszkiewicza_S1": {
+  "name": "Regressor",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "Oth39_T20_S2": {
+  "name": "Basilisk",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "Oth40_TVP_46_S2": {
+  "name": "Nebulon",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "Oth41_Centurion_Mk3_S2": {
+  "name": "Glacier",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "Oth42_ForestWitch_HW23": {
+  "name": "Forest Witch",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Oth44_Charioteer_T": {
+  "name": "Titan Charioteer",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "Oth45_Sandstriker": {
+  "name": "Groundtank",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Oth46_Charioteer_S3": {
+  "name": "Silencer",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "Oth47_AMX_13_90_S3": {
+  "name": "Swindler",
+  "tier": "VIII",
+  "type": "Light"
+ },
+ "Oth48_EMIL_1951E1_S3": {
+  "name": "Fänrik",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "Oth49_TM_04_NT": {
+  "name": "Mutant",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "Oth50_STT": {
+  "name": "Endurance",
+  "tier": "VII",
+  "type": "Light"
+ },
+ "Oth51_FD_24": {
+  "name": "TSL-7 Defender",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "Oth52_Toxique": {
+  "name": "Toxique",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "Oth53_Rammer": {
+  "name": "Rammer",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Oth61_Pz_VM_Set": {
+  "name": "AC Wedge",
+  "tier": "IV",
+  "type": "Heavy"
+ },
+ "Oth62_Pz_VlD_Set": {
+  "name": "AC Highlander",
+  "tier": "V",
+  "type": "Heavy"
+ },
+ "Oth63_Pz_VllF_Set": {
+  "name": "AC Ocelote",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "Oth64_Pz_VlllK_Set": {
+  "name": "AC Rebelde",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Oth65_PzVIllM_Tigeom": {
+  "name": "AC Forger",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "Oth66_E100ANN_S4": {
+  "name": "E-10",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Oth67_FV215b_183ANN_S4": {
+  "name": "DTH-STR",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "Oth68_KV2ANN_S4": {
+  "name": "KV-JR",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "Oth69_Souleater": {
+  "name": "Souleater",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "Oth70_Lightbringer": {
+  "name": "Lightbringer",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Oth71_Titan_Strife": {
+  "name": "Titan Strife",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Oth72_Hazard_I": {
+  "name": "Hazard I",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "Oth73_Nemini": {
+  "name": "Quetzal",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Oth74_Argonaut": {
+  "name": "Argonaut",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "Oth75_Braniaq_DM5": {
+  "name": "mau5Tank",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "Oth76_Destiny": {
+  "name": "Destiny",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "Oth77_Prowler": {
+  "name": "Prowler",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Oth78_AC_17_P_Sterope": {
+  "name": "AC Sterope",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "Oth79_AC_17_Alcyone": {
+  "name": "AC Atlas",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "Oth80_AC_16_Celeno": {
+  "name": "AC Celeno",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "Oth81_AC_15_Taygete": {
+  "name": "AC Taygete",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Oth82_AC_14_Pleione": {
+  "name": "AC Pleione",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Oth83_AC_13_Merope": {
+  "name": "AC-07V Merope",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Oth84_FVE_Defender": {
+  "name": "FVE Defender",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "Oth85_Ghoul": {
+  "name": "Biter",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "Oth86_Survivalist": {
+  "name": "Herdbreaker",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "Oth91_AC_U_MT_10": {
+  "name": "AC Teichos",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "Oth92_JagdPantherII_Titan": {
+  "name": "Titan JPanther II",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "Oth93_Convoyer": {
+  "name": "Convoyer",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Oth95_MTU_defender": {
+  "name": "LEY-1 Defender",
+  "tier": "VIII",
+  "type": "Light"
+ },
+ "Oth96_Morbid": {
+  "name": "Morbid",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "Oth97_CNO_Consul": {
+  "name": "星际猎人",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "Oth98_AMX_50_100_Titan": {
+  "name": "Titan AMX",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Oth99_Relic": {
+  "name": "Relic D3",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "Panther_II": {
+  "name": "Panther II",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "Panther_M10": {
+  "name": "Panther/M10",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "PanzerJager_I": {
+  "name": "Pz.Jäg. I",
+  "tier": "II",
+  "type": "Tank Destroyer"
+ },
+ "Pershing": {
+  "name": "Pershing",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "Pl03_PzV_Pudel": {
+  "name": "Pudel",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "Pl05_50TP_Tyszkiewicza": {
+  "name": "50TP Tyszkiewicza",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "Pl06_10TP": {
+  "name": "10TP",
+  "tier": "II",
+  "type": "Light"
+ },
+ "Pl07_14TP": {
+  "name": "14TP",
+  "tier": "III",
+  "type": "Light"
+ },
+ "Pl08_50TP_prot": {
+  "name": "50TP prototyp",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "Pl10_40TP_Habicha": {
+  "name": "40TP Habicha",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "Pl119_CS_52_LIS": {
+  "name": "CS-52 LIS",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "Pl11_45TP_Habicha": {
+  "name": "45TP Habicha",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Pl120_Wz61_Ussar": {
+  "name": "Husarz",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "Pl13_53TP_Markowskiego": {
+  "name": "53TP Markowskiego",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Pl15_60TP": {
+  "name": "60TP Lewandowskiego",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "Pl17_DS_PZlnz": {
+  "name": "DS PZInż",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "Pl18_BUGI": {
+  "name": "B.U.G.I.",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "Pl20_CS_44": {
+  "name": "CS-44",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "Pl21_CS_63": {
+  "name": "CS-63",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "Pl22_CS_59": {
+  "name": "CS-59",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "Pl23_CS_53": {
+  "name": "CS-53",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "Pl24_56TP": {
+  "name": "56TP",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "Pl27_SDP_Wz_66T": {
+  "name": "SDP wz 66 Grom",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "Pl28_SDP_Wz_60": {
+  "name": "SDP 60 Gonkiewicza",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "Pl29_NC_Wz_70T": {
+  "name": "NC 70 Błyskawica",
+  "tier": "X",
+  "type": "Tank Destroyer"
+ },
+ "Pl30_SDP_Wz58T": {
+  "name": "SDP 58 Kilana",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "Pl31_SDP_Wz_57D": {
+  "name": "SDP 57 Gowika",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "Pl32_SDP_Wz_44": {
+  "name": "SDP 44 Burza",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "Pl33_SDP_Wz_40": {
+  "name": "SDP 40 Zadymka",
+  "tier": "V",
+  "type": "Tank Destroyer"
+ },
+ "Pro_Ag_A": {
+  "name": "Leopard PT A",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "Pz35t": {
+  "name": "Pz. 35 (t)",
+  "tier": "II",
+  "type": "Light"
+ },
+ "Pz38_NA": {
+  "name": "Pz. 38 nA",
+  "tier": "IV",
+  "type": "Light"
+ },
+ "Pz38t": {
+  "name": "Pz. 38 (t)",
+  "tier": "III",
+  "type": "Light"
+ },
+ "PzII": {
+  "name": "Pz. II",
+  "tier": "I",
+  "type": "Light"
+ },
+ "PzIII": {
+  "name": "Pz. III",
+  "tier": "III",
+  "type": "Medium"
+ },
+ "PzIII_A": {
+  "name": "Pz. III A",
+  "tier": "III",
+  "type": "Light"
+ },
+ "PzIII_IV": {
+  "name": "Pz. III/IV",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "PzII_J": {
+  "name": "Pz. II J",
+  "tier": "III",
+  "type": "Light"
+ },
+ "PzII_Luchs": {
+  "name": "Luchs",
+  "tier": "IV",
+  "type": "Light"
+ },
+ "PzIV": {
+  "name": "Pz. IV G",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "PzIV_Hydro": {
+  "name": "Pz. IV hydr.",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "PzIV_schmalturm": {
+  "name": "Pz. IV S.",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "PzV": {
+  "name": "Panther",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "PzVI": {
+  "name": "Tiger I",
+  "tier": "",
+  "type": ""
+ },
+ "PzVIB_Tiger_II": {
+  "name": "Tiger II",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "PzVI_AusfBP": {
+  "name": "Icebreaker",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "PzVI_AusfTU": {
+  "name": "Tiger I",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "PzVI_AusfTUR": {
+  "name": "Tiger Frontline",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "PzVI_GuP": {
+  "name": "Tiger Kuromorimine SP",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "PzVI_Tiger_P": {
+  "name": "Tiger (P)",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "PzV_PzIV": {
+  "name": "Pz. V/IV",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "Pz_II_AusfG": {
+  "name": "Pz. II G",
+  "tier": "III",
+  "type": "Light"
+ },
+ "Pz_IV_AusfA": {
+  "name": "Pz. IV A",
+  "tier": "III",
+  "type": "Medium"
+ },
+ "Pz_IV_AusfBT": {
+  "name": "Pz. IV Gargoyle",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "Pz_IV_AusfD": {
+  "name": "Pz. IV D",
+  "tier": "IV",
+  "type": "Medium"
+ },
+ "Pz_IV_AusfH": {
+  "name": "Pz. IV Ankou SP",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "Pz_Sfl_IVc": {
+  "name": "Pz.Sfl. IVc",
+  "tier": "V",
+  "type": "Tank Destroyer"
+ },
+ "R105_BT_7A": {
+  "name": "BT-7 art.",
+  "tier": "III",
+  "type": "Light"
+ },
+ "R107_LTB": {
+  "name": "LTTB",
+  "tier": "VII",
+  "type": "Light"
+ },
+ "R109_T54S": {
+  "name": "T-54 ltwt.",
+  "tier": "VIII",
+  "type": "Light"
+ },
+ "R110_Object_260": {
+  "name": "Obj. 260",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "R111_ISU130": {
+  "name": "ISU-130",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "R112_T54_45": {
+  "name": "T-54 mod. 1",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "R113_Object_730": {
+  "name": "IS-5",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "R115_IS-3_auto": {
+  "name": "IS-3 Defender",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "R116_ISU122C_Berlin": {
+  "name": "ISU-122S",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "R119_Object_777": {
+  "name": "Obj. 777 II",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "R120_T22SR": {
+  "name": "T-22 medium",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "R121_KV4_KTT": {
+  "name": "KV-4 KTTS",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "R127_T44_100_P": {
+  "name": "T-44-100",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "R131_LTG": {
+  "name": "LTG",
+  "tier": "VII",
+  "type": "Light"
+ },
+ "R132_T100LT": {
+  "name": "T-100 LT",
+  "tier": "X",
+  "type": "Light"
+ },
+ "R134_Object_252U": {
+  "name": "Obj. 252U",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "R140_M4A2_Loza": {
+  "name": "Loza's Sherman",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "R146_STG": {
+  "name": "STG",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "R149_Object_268_4": {
+  "name": "Object 268/4",
+  "tier": "X",
+  "type": "Tank Destroyer"
+ },
+ "R154_T-34E-43": {
+  "name": "T-34 shielded",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "R158_LT_432": {
+  "name": "LT-432",
+  "tier": "VIII",
+  "type": "Light"
+ },
+ "R159_SU_130PM": {
+  "name": "SU-130PM",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "R160_object_244": {
+  "name": "Object 244",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "R172_Object_752": {
+  "name": "Object 752",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "R175_IS_2E": {
+  "name": "IS-2 shielded",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "R180_Object_274A": {
+  "name": "Object 274a",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "R181_Object_452K": {
+  "name": "Object 452K",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "R187_Object_590": {
+  "name": "Obj. 590",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "R192_K_2": {
+  "name": "K-2",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "R194_ST_62_var_2": {
+  "name": "ST-62 Ver. 2",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "R217_Object_Kust": {
+  "name": "Obj. Kust",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "R43_T-70_57": {
+  "name": "T-70/57",
+  "tier": "III",
+  "type": "Light"
+ },
+ "R63_ST_IBD": {
+  "name": "T-2020",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "R71_IS_2B": {
+  "name": "IS-2 (1945)",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "R81_IS8_CL": {
+  "name": "IS-8 Taurus",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "R98_T44_85": {
+  "name": "T-44-85",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "R_Object_84": {
+  "name": "Object 84",
+  "tier": "IX",
+  "type": "Light"
+ },
+ "Ram-II": {
+  "name": "Ram II",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "RenaultFT": {
+  "name": "FT",
+  "tier": "I",
+  "type": "Light"
+ },
+ "RenaultFT_AC": {
+  "name": "FT AC",
+  "tier": "II",
+  "type": "Tank Destroyer"
+ },
+ "RenaultR35": {
+  "name": "R35",
+  "tier": "I",
+  "type": "Medium"
+ },
+ "RenaultUE57": {
+  "name": "UE 57",
+  "tier": "III",
+  "type": "Tank Destroyer"
+ },
+ "RhB_Waffentrager": {
+  "name": "Rhm.-B. WT",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "S01_Frankentank": {
+  "name": "Tankenstein",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "S02_StrvM42": {
+  "name": "Strv m/42",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "S04_Lago-I": {
+  "name": "Lago",
+  "tier": "IV",
+  "type": "Medium"
+ },
+ "S07_Strv74BP": {
+  "name": "Turbo",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "S07_Strv_74": {
+  "name": "Strv 74",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "S13_Leo": {
+  "name": "Leo",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "S13_Leo_NY": {
+  "name": "Svear",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "S16_Kranvagn": {
+  "name": "Kranvagn",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "S17_EMIL_1952E2": {
+  "name": "Emil II",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "S18_EMIL_1951E1": {
+  "name": "Emil I",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "S23_Strv_81": {
+  "name": "Strv 81",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "S25_EMIL_51": {
+  "name": "EMIL 1951",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "S26_Lancen_C": {
+  "name": "Lansen C",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "S31_Strv_K": {
+  "name": "Strv K",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "S32_Bofors_Tornvagn": {
+  "name": "Tornvagn",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "S35_captured": {
+  "name": "Pz. S35",
+  "tier": "III",
+  "type": "Medium"
+ },
+ "S37_Ambassador": {
+  "name": "Ambassador",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "S38_Bofors_Triton": {
+  "name": "Bofors Triton",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "STA_1": {
+  "name": "STA-1",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "ST_B1": {
+  "name": "STB-1",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "ST_I": {
+  "name": "ST-I",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "SU-100": {
+  "name": "SU-100",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "SU-101": {
+  "name": "SU-101",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "SU-152": {
+  "name": "SU-152",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "SU-76": {
+  "name": "SU-76",
+  "tier": "III",
+  "type": "Tank Destroyer"
+ },
+ "SU-85": {
+  "name": "SU-85",
+  "tier": "V",
+  "type": "Tank Destroyer"
+ },
+ "SU100M1": {
+  "name": "SU-100M1",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "SU100Y": {
+  "name": "SU-100Y",
+  "tier": "VI",
+  "type": "Tank Destroyer"
+ },
+ "SU122_44": {
+  "name": "SU-122-44",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "SU122_54": {
+  "name": "SU-122-54",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "SU76I": {
+  "name": "SU-76I",
+  "tier": "III",
+  "type": "Tank Destroyer"
+ },
+ "SU_85I": {
+  "name": "SU-85I",
+  "tier": "V",
+  "type": "Tank Destroyer"
+ },
+ "S_35CA": {
+  "name": "S35 CA",
+  "tier": "V",
+  "type": "Tank Destroyer"
+ },
+ "Sega_Edelweiss": {
+  "name": "Edelweiss",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "Sega_Lupus": {
+  "name": "Lupus",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Sega_Nameless": {
+  "name": "Nameless",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Sentinel_AC1": {
+  "name": "AC 1 Sentinel",
+  "tier": "IV",
+  "type": "Medium"
+ },
+ "Sherman_Jumbo": {
+  "name": "M4A3E2",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "Somua_Sau_40": {
+  "name": "SAu 40",
+  "tier": "IV",
+  "type": "Tank Destroyer"
+ },
+ "Strv_74A2": {
+  "name": "Strv 74A2",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "StuGIII": {
+  "name": "StuG III G",
+  "tier": "V",
+  "type": "Tank Destroyer"
+ },
+ "Sturer_Emil": {
+  "name": "St. Emil",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "T-127": {
+  "name": "T-127",
+  "tier": "III",
+  "type": "Light"
+ },
+ "T-15": {
+  "name": "T-15",
+  "tier": "III",
+  "type": "Light"
+ },
+ "T-25": {
+  "name": "T-25",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "T-26": {
+  "name": "T-26",
+  "tier": "I",
+  "type": "Light"
+ },
+ "T-28": {
+  "name": "T-28 mod. 1940",
+  "tier": "IV",
+  "type": "Medium"
+ },
+ "T-34": {
+  "name": "T-34",
+  "tier": "V",
+  "type": "Medium"
+ },
+ "T-34-85": {
+  "name": "T-34-85",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "T-34-85_Rudy": {
+  "name": "T-34-85 Rudy",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "T-34-85_Victory": {
+  "name": "T-34-85 Victory",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "T-43": {
+  "name": "T-43",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "T-44": {
+  "name": "T-44",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "T-46": {
+  "name": "T-46",
+  "tier": "III",
+  "type": "Light"
+ },
+ "T-54": {
+  "name": "T-54",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "T110": {
+  "name": "T110E5",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "T110E3": {
+  "name": "T110E3",
+  "tier": "X",
+  "type": "Tank Destroyer"
+ },
+ "T110E4": {
+  "name": "T110E4",
+  "tier": "X",
+  "type": "Tank Destroyer"
+ },
+ "T14": {
+  "name": "T14",
+  "tier": "V",
+  "type": "Heavy"
+ },
+ "T150": {
+  "name": "T-150",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "T18": {
+  "name": "T18",
+  "tier": "II",
+  "type": "Tank Destroyer"
+ },
+ "T1_Cunningham": {
+  "name": "T1",
+  "tier": "I",
+  "type": "Light"
+ },
+ "T1_E6": {
+  "name": "T1E6",
+  "tier": "II",
+  "type": "Light"
+ },
+ "T1_hvy": {
+  "name": "T1 Heavy",
+  "tier": "V",
+  "type": "Heavy"
+ },
+ "T20": {
+  "name": "T20",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "T21": {
+  "name": "T21",
+  "tier": "VI",
+  "type": "Light"
+ },
+ "T21_BP": {
+  "name": "Ranger",
+  "tier": "VI",
+  "type": "Light"
+ },
+ "T23E3": {
+  "name": "T23E3",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "T25_2": {
+  "name": "T25/2",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "T25_AT": {
+  "name": "T25 AT",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "T26_E4_SuperPershing": {
+  "name": "T26E4",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "T28": {
+  "name": "T28",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "T28_Prototype": {
+  "name": "T28 Prot.",
+  "tier": "VIII",
+  "type": "Tank Destroyer"
+ },
+ "T29": {
+  "name": "T29",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "T2_lt": {
+  "name": "T2 Light",
+  "tier": "II",
+  "type": "Light"
+ },
+ "T2_med": {
+  "name": "T2 Medium",
+  "tier": "II",
+  "type": "Medium"
+ },
+ "T30": {
+  "name": "T30",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "T32": {
+  "name": "T32",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "T34_85BP": {
+  "name": "Triumphant",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "T34_85TU": {
+  "name": "T-34-85",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "T34_85TUR": {
+  "name": "T-34-85 Breakthrough",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "T34_hvy": {
+  "name": "T34",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "T34_hvy_Freedom": {
+  "name": "T34 (1776)",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "T37": {
+  "name": "T37",
+  "tier": "VI",
+  "type": "Light"
+ },
+ "T40": {
+  "name": "T40",
+  "tier": "IV",
+  "type": "Tank Destroyer"
+ },
+ "T49": {
+  "name": "T67",
+  "tier": "V",
+  "type": "Tank Destroyer"
+ },
+ "T49_Fearless": {
+  "name": "T49 Fearless",
+  "tier": "VIII",
+  "type": "Light"
+ },
+ "T49_Rocket": {
+  "name": "T49 A",
+  "tier": "VII",
+  "type": "Light"
+ },
+ "T54E1": {
+  "name": "T54E1",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "T57_58": {
+  "name": "T57 Heavy",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "T62A": {
+  "name": "T-62A",
+  "tier": "X",
+  "type": "Medium"
+ },
+ "T69": {
+  "name": "T69",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "T71": {
+  "name": "T71",
+  "tier": "VII",
+  "type": "Light"
+ },
+ "T7_Combat_Car": {
+  "name": "T7 Car",
+  "tier": "II",
+  "type": "Light"
+ },
+ "T82": {
+  "name": "T82",
+  "tier": "III",
+  "type": "Tank Destroyer"
+ },
+ "T95": {
+  "name": "T95",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "T95E2": {
+  "name": "T95E2",
+  "tier": "VIII",
+  "type": "Medium"
+ },
+ "Tetrarch_LL": {
+  "name": "Tetrarch",
+  "tier": "II",
+  "type": "Light"
+ },
+ "Tiger": {
+  "name": "Tiger I",
+  "tier": "VII",
+  "type": "Heavy"
+ },
+ "Type_58BP": {
+  "name": "Ox",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "Type_58TU": {
+  "name": "Type 58",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "Type_58TUR": {
+  "name": "Type 58 50-08",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "Type_61": {
+  "name": "Type 61",
+  "tier": "IX",
+  "type": "Medium"
+ },
+ "VK1602": {
+  "name": "Leopard",
+  "tier": "V",
+  "type": "Light"
+ },
+ "VK2801": {
+  "name": "VK 28.01",
+  "tier": "VI",
+  "type": "Light"
+ },
+ "VK2801_BP": {
+  "name": "Agent",
+  "tier": "VI",
+  "type": "Light"
+ },
+ "VK3001H": {
+  "name": "VK 30.01 H",
+  "tier": "V",
+  "type": "Heavy"
+ },
+ "VK3001P": {
+  "name": "VK 30.01 P",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "VK3002DB": {
+  "name": "VK 30.02 D",
+  "tier": "VII",
+  "type": "Medium"
+ },
+ "VK3002DB_BP": {
+  "name": "U-Panzer",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "VK3002DB_V1": {
+  "name": "VK 30.01 D",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "VK3002M": {
+  "name": "VK 30.02 M",
+  "tier": "VI",
+  "type": "Medium"
+ },
+ "VK3601H": {
+  "name": "VK 36.01 H",
+  "tier": "VI",
+  "type": "Heavy"
+ },
+ "VK4502A": {
+  "name": "VK 45.02 A",
+  "tier": "VIII",
+  "type": "Heavy"
+ },
+ "VK4502P": {
+  "name": "VK 45.02 B",
+  "tier": "IX",
+  "type": "Heavy"
+ },
+ "VK7201": {
+  "name": "VK 72.01 K",
+  "tier": "X",
+  "type": "Heavy"
+ },
+ "Valentine_LL": {
+  "name": "Valentine II",
+  "tier": "IV",
+  "type": "Light"
+ },
+ "Van_Helsing": {
+  "name": "Helsing",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "WZ-135G_FT": {
+  "name": "WZ Blaze",
+  "tier": "VII",
+  "type": "Tank Destroyer"
+ },
+ "Waffentrager_IV": {
+  "name": "WT auf Pz. IV",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ },
+ "Waffentrager_IV_CL": {
+  "name": "WT Ritter",
+  "tier": "IX",
+  "type": "Tank Destroyer"
+ }
+}
