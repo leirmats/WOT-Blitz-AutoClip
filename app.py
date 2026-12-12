@@ -88,6 +88,22 @@ except Exception as _e:
 if not TANK_DATA:
     raise RuntimeError("Tankdatabasen mangler. Bygget må inneholde tank_data.json.")
 
+# Replay vehicle id -> in-game name, tier and class (built by build_tanks.py
+# from game data; see there). Covers tanks the BlitzHangar list lacks.
+_vehicle_names_candidates = [p.with_name("vehicle_names.json") for p in _tank_data_candidates]
+try:
+    _vn_path = next((p for p in _vehicle_names_candidates if p.exists()), None)
+    with _vn_path.open("r", encoding="utf-8") as _f:
+        VEHICLE_NAMES = {str(k): v for k, v in json.load(_f).items() if isinstance(v, dict) and v.get("name")}
+except Exception:
+    VEHICLE_NAMES = {}
+
+_known_tank_names = {x["name"].casefold() for x in TANK_DATA}
+for _v in VEHICLE_NAMES.values():
+    if _v.get("tier") and _v.get("type") and _v["name"].casefold() not in _known_tank_names:
+        TANK_DATA.append({"name": _v["name"], "tier": _v["tier"], "type": _v["type"]})
+        _known_tank_names.add(_v["name"].casefold())
+
 TANK_TYPES = ["Alle tanks", "Light", "Medium", "Heavy", "Tank Destroyer"]
 TANKS = ["Velg tank…"] + [x["name"] for x in sorted(TANK_DATA, key=lambda x: x["name"].casefold())]
 TANKS_BY_TYPE = {
@@ -592,41 +608,51 @@ def _user_vehicle_aliases():
         return {}
 
 
-def vehicle_name_is_certain(internal):
-    """False when the id is of a kind that is known to hide the real name."""
-    if internal in VEHICLE_ALIASES or internal in _user_vehicle_aliases():
-        return True
-    return not (internal.startswith("Oth") or re.search(r"_Set$", internal))
+def lookup_vehicle_name(internal):
+    """Name from vehicle_names.json or the alias files, or None.
 
-
-def vehicle_display_name(internal, tank_names):
-    """Map an internal id such as "It17_Semovente_mod_56" to a readable tank name.
-
-    The tank database only has display names, so strip the nation/number prefix
-    and fuzzy-match. Without a confident match, return the cleaned id itself.
-    Ids that reuse another tank's name (see VEHICLE_ALIASES) are never
-    fuzzy-matched: a wrong but plausible name is worse than the raw id.
+    Tries the exact id, then the id ignoring case. No looser matching: a new
+    "_BP" variant shares its nation+number prefix with the original tank, so
+    a prefix match would give it the wrong name.
     """
-    import difflib
     aliases = dict(VEHICLE_ALIASES)
     aliases.update(_user_vehicle_aliases())
     if internal in aliases:
         return aliases[internal]
-    cleaned = re.sub(r"^[A-Za-z]{1,3}\d{1,3}_", "", internal).replace("_", " ").strip() or internal
-    if not vehicle_name_is_certain(internal):
+    if internal in VEHICLE_NAMES:
+        return VEHICLE_NAMES[internal]["name"]
+    folded = internal.casefold()
+    for table in (aliases, {k: v["name"] for k, v in VEHICLE_NAMES.items()}):
+        for k, v in table.items():
+            if k.casefold() == folded:
+                return v
+    return None
+
+
+def vehicle_name_is_certain(internal):
+    """True when the name comes from the id table, not a guess from the id."""
+    return lookup_vehicle_name(internal) is not None
+
+
+def vehicle_display_name(internal, tank_names):
+    """Map an internal id such as "Oth62_Pz_VlD_Set" to the in-game name.
+
+    The id table (vehicle_names.json + aliases) is the only reliable source:
+    many ids name a different tank than the one shown in game ("Object252" is
+    the IS-6, "PzVI" the Tiger I). For an id the table does not know (a tank
+    newer than the build), accept only an exact match of the cleaned id with a
+    tank name; fuzzy matching gave a wrong but plausible name for ~70 tanks,
+    which is worse than showing the id. Ids of the "Oth"/"_Set" kind are
+    returned unchanged since their cleaned form names another tank.
+    """
+    name = lookup_vehicle_name(internal)
+    if name:
+        return name
+    if internal.startswith("Oth") or re.search(r"_Set$", internal):
         return internal
+    cleaned = re.sub(r"^[A-Za-z]{1,4}\d{1,3}_", "", internal).replace("_", " ").strip() or internal
     index = _tank_match_index(tank_names)
-    key = _tank_key(cleaned)
-    if key in index:
-        return index[key]
-    close = difflib.get_close_matches(key, list(index), n=1, cutoff=0.8)
-    if close and len(close[0]) >= 4:
-        return index[close[0]]
-    # Prefix match helps when the in-game name adds a suffix ("Bassoto" vs "Bassotto").
-    prefix = [k for k in index if len(key) >= 5 and (k.startswith(key) or key.startswith(k)) and len(k) >= 5]
-    if len(prefix) == 1:
-        return index[prefix[0]]
-    return cleaned
+    return index.get(_tank_key(cleaned), cleaned)
 
 
 def match_replay(replays, battle_abs_start, battle_abs_end, used=()):
@@ -1292,6 +1318,9 @@ def find_tank_clips(root):
                 skipped.append(path)
             continue
         tank, rec = parsed
+        # Clips saved before a tank's id was in the name table carry the raw
+        # replay id ("Oth62_Pz_VlD_Set"); group them under the real name.
+        tank = lookup_vehicle_name(tank) or tank
         groups.setdefault(tank, []).append((rec, path.stat().st_mtime, path))
     ordered = {tank: [p for _rec, _mt, p in sorted(items)] for tank, items in groups.items()}
     return ordered, skipped
@@ -1873,10 +1902,10 @@ class App:
                 self.set_status(f"Gjenkjenner tank {n}/{len(numbered)}…")
                 if replay:
                     name=vehicle_display_name(replay["vehicle"],tank_names)
-                    if name==replay["vehicle"] and not vehicle_name_is_certain(replay["vehicle"]):
-                        self.msg(f"{K}{i}: ukjent kjøretøy-ID {replay['vehicle']}. Filen får ID-en som navn. "
-                                 f"Legg til riktig navn i {TANK_ALIAS_PATH}, f.eks. "
-                                 f'{{"{replay["vehicle"]}": "Tanknavn"}}.')
+                    if not vehicle_name_is_certain(replay["vehicle"]):
+                        self.msg(f"{K}{i}: kjøretøy-ID {replay['vehicle']} finnes ikke i navnetabellen; "
+                                 f"filen får navnet «{name}» (gjettet fra ID-en). Er det feil, legg riktig navn i "
+                                 f'{TANK_ALIAS_PATH}, f.eks. {{"{replay["vehicle"]}": "Tanknavn"}}.')
                     offset=replay["start"]-(rec_start+a)
                     self.msg(f"{K}{i}: replay {replay['file']} → {name} (kart {replay['map']}, "
                              f"replay-start {offset:+.0f}s fra klippstart).")

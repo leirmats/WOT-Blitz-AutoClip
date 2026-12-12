@@ -28,3 +28,7 @@ Knappen «Slå sammen klipp av samme tank…»:
 4. Klipp som er brukt flyttes til `WOT Blitz Klipp\Brukt` (flat mappe). Klipp uten hake og tanker med bare ett klipp blir liggende. Ingenting slettes.
 
 Like innstillinger slås sammen uten ny koding (sekunder). Ulike innstillinger kodes på nytt.
+
+## Tanknavn fra replay (Build 53)
+
+Replayen lagrer bare en intern kjøretøy-ID (f.eks. `Oth62_Pz_VlD_Set` for AC Highlander, `Object252` for IS-6). Programmet slår ID-en opp i `vehicle_names.json` (ca. 750 kjøretøy, hentet fra spilldata via BlitzKit/WotbTools og aftermath-assets, oppdateres ved hver build). Navn gjettes ikke lenger med fuzzy-søk: det ga feil tank for rundt 70 kjøretøy. En ID som ikke finnes i tabellen får ID-en som navn, og loggen sier hvordan du legger inn riktig navn i `%APPDATA%\WoT Blitz AutoClip\tank_aliases.json`. Sammenslåingen grupperer gamle klipp med rå ID under riktig tanknavn.

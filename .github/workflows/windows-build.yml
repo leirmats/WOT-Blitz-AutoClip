@@ -42,13 +42,16 @@ jobs:
           }
           exit 0
       - name: Build EXE
-        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name WoT_Blitz_AutoClip --collect-all tkinterdnd2 --add-binary "build_tools\ffmpeg.exe;." --add-data "build_tools\tesseract;tesseract" --add-data "tank_data.json;." app.py
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name WoT_Blitz_AutoClip --collect-all tkinterdnd2 --add-binary "build_tools\ffmpeg.exe;." --add-data "build_tools\tesseract;tesseract" --add-data "tank_data.json;." --add-data "vehicle_names.json;." app.py
       - name: Package tank database next to EXE
         shell: pwsh
-        run: Copy-Item tank_data.json dist/tank_data.json
+        run: |
+          Copy-Item tank_data.json dist/tank_data.json
+          Copy-Item vehicle_names.json dist/vehicle_names.json
       - uses: actions/upload-artifact@v4
         with:
           name: WoT_Blitz_AutoClip-Windows-x64
           path: |
             dist/WoT_Blitz_AutoClip.exe
             dist/tank_data.json
+            dist/vehicle_names.json
